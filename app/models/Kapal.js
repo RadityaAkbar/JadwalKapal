@@ -19,6 +19,10 @@ const Kapal = sequelize.define('Kapal', {
         type: DataTypes.INTEGER,
         allowNull: false
     },
+    tracking_url: {
+        type: DataTypes.STRING(500),
+        allowNull: true
+    },
     mmsi: {
         type: DataTypes.STRING,
         allowNull: true

@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { 
   Ship, Anchor, Calendar, Clock, Plus, Trash2, Edit3, CheckCircle2, 
-  AlertTriangle, ArrowRight, RefreshCw, X, Shield, Users, MapPin, Eye
+  AlertTriangle, ArrowRight, RefreshCw, X, Shield, Users, MapPin, Eye,
+  Radio, ExternalLink
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import DetailJadwalModal from '../components/DetailJadwalModal';
@@ -22,6 +23,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [selectedDetail, setSelectedDetail] = useState(null);
+  const [editingKapal, setEditingKapal] = useState(null);
 
   // Modal states
   const [showJadwalModal, setShowJadwalModal] = useState(false);
@@ -41,7 +43,8 @@ export default function AdminDashboard() {
   const [newKapal, setNewKapal] = useState({
     nama_kapal: '',
     jenis_kapal: 'Kapal Feri',
-    kapasitas: ''
+    kapasitas: '',
+    tracking_url: ''
   });
 
   const [newPelabuhan, setNewPelabuhan] = useState({
@@ -136,10 +139,23 @@ export default function AdminDashboard() {
       await axios.post('http://localhost:5000/api/kapal', newKapal);
       showFeedback('success', 'Kapal baru berhasil didaftarkan!');
       setShowKapalModal(false);
-      setNewKapal({ nama_kapal: '', jenis_kapal: 'Kapal Feri', kapasitas: '' });
+      setNewKapal({ nama_kapal: '', jenis_kapal: 'Kapal Feri', kapasitas: '', tracking_url: '' });
       fetchData();
     } catch (err) {
       showFeedback('error', err.response?.data?.message || 'Gagal menambah kapal');
+    }
+  };
+
+  const handleUpdateKapal = async (e) => {
+    e.preventDefault();
+    if (!editingKapal) return;
+    try {
+      await axios.put(`http://localhost:5000/api/kapal/${editingKapal.id}`, editingKapal);
+      showFeedback('success', 'Data kapal & link pelacak berhasil diperbarui!');
+      setEditingKapal(null);
+      fetchData();
+    } catch (err) {
+      showFeedback('error', err.response?.data?.message || 'Gagal memperbarui kapal');
     }
   };
 
@@ -523,18 +539,57 @@ export default function AdminDashboard() {
                     }}>
                       <Ship size={20} />
                     </div>
-                    <button 
-                      onClick={() => handleDeleteKapal(k.id)}
-                      className="btn btn-danger btn-sm"
-                      title="Hapus Kapal"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <button 
+                        type="button"
+                        onClick={() => setEditingKapal(k)}
+                        className="btn btn-secondary btn-sm"
+                        style={{ padding: '5px 8px' }}
+                        title="Edit Data & Link Pelacak Kapal"
+                      >
+                        <Edit3 size={14} color="#38bdf8" />
+                      </button>
+                      <button 
+                        type="button"
+                        onClick={() => handleDeleteKapal(k.id)}
+                        className="btn btn-danger btn-sm"
+                        style={{ padding: '5px 8px' }}
+                        title="Hapus Kapal"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#f8fafc', margin: '0 0 4px' }}>
                     {k.nama_kapal}
                   </h3>
                   <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{k.jenis_kapal}</div>
+
+                  {/* Info Link Tracking VesselFinder */}
+                  <div style={{ marginTop: '12px', fontSize: '0.78rem' }}>
+                    <span style={{ color: '#64748b', display: 'block', marginBottom: '4px' }}>Pelacak Langsung:</span>
+                    <a
+                      href={k.tracking_url || `https://www.vesselfinder.com/vessels?name=${encodeURIComponent(k.nama_kapal)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        color: '#38bdf8',
+                        background: 'rgba(2, 132, 199, 0.12)',
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(56, 189, 248, 0.25)',
+                        textDecoration: 'none'
+                      }}
+                      title="Klik untuk menguji buka link pelacak di tab baru"
+                    >
+                      <Radio size={12} />
+                      <span>Uji Link VesselFinder</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  </div>
                 </div>
 
                 <div style={{
@@ -814,12 +869,125 @@ export default function AdminDashboard() {
                 />
               </div>
 
+              <div className="form-group">
+                <label className="form-label">Link Pelacak Kapal (VesselFinder URL)</label>
+                <input
+                  type="url"
+                  className="form-input"
+                  placeholder="https://www.vesselfinder.com/vessels/details/..."
+                  value={newKapal.tracking_url}
+                  onChange={(e) => setNewKapal({ ...newKapal, tracking_url: e.target.value })}
+                />
+                <small style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+                  *Opsional. Jika kosong, sistem otomatis membuat link pencarian nama kapal di VesselFinder.
+                </small>
+              </div>
+
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
                 <button type="button" onClick={() => setShowKapalModal(false)} className="btn btn-secondary">
                   Batal
                 </button>
                 <button type="submit" className="btn btn-primary">
                   Daftarkan Kapal
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          MODAL: EDIT KAPAL & LINK TRACKING
+         ======================================================== */}
+      {editingKapal && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(0, 0, 0, 0.75)',
+          backdropFilter: 'blur(8px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 100,
+          padding: '20px'
+        }}>
+          <div style={{
+            background: '#0d1b2d',
+            border: '1px solid rgba(56, 189, 248, 0.3)',
+            borderRadius: '20px',
+            width: '100%',
+            maxWidth: '480px',
+            padding: '28px'
+          }} className="animate-fade">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: 0 }}>
+                Edit Kapal & Link Pelacak
+              </h3>
+              <button 
+                onClick={() => setEditingKapal(null)}
+                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateKapal}>
+              <div className="form-group">
+                <label className="form-label">Nama Kapal</label>
+                <input
+                  type="text"
+                  required
+                  className="form-input"
+                  value={editingKapal.nama_kapal}
+                  onChange={(e) => setEditingKapal({ ...editingKapal, nama_kapal: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Jenis Kapal</label>
+                <select
+                  className="form-select"
+                  value={editingKapal.jenis_kapal}
+                  onChange={(e) => setEditingKapal({ ...editingKapal, jenis_kapal: e.target.value })}
+                >
+                  <option value="Kapal Feri">Kapal Feri</option>
+                  <option value="Ro-Ro Eksekutif">Ro-Ro Eksekutif</option>
+                  <option value="Kapal Cepat">Kapal Cepat / Speedboat</option>
+                  <option value="Kapal Penumpang Pelni">Kapal Penumpang Pelni</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Kapasitas (Orang/Penumpang)</label>
+                <input
+                  type="number"
+                  required
+                  className="form-input"
+                  value={editingKapal.kapasitas}
+                  onChange={(e) => setEditingKapal({ ...editingKapal, kapasitas: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Link Pelacak Kapal (VesselFinder URL)</label>
+                <input
+                  type="url"
+                  className="form-input"
+                  placeholder="https://www.vesselfinder.com/vessels/details/..."
+                  value={editingKapal.tracking_url || ''}
+                  onChange={(e) => setEditingKapal({ ...editingKapal, tracking_url: e.target.value })}
+                />
+                <small style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+                  Link ini akan langsung dibuka saat pengunjung menekan tombol 'Lacak Kapal'.
+                </small>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
+                <button type="button" onClick={() => setEditingKapal(null)} className="btn btn-secondary">
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Simpan Perubahan
                 </button>
               </div>
             </form>

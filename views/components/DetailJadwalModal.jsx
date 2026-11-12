@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Ship, Calendar, Clock, ArrowRight, MapPin,
-  Users, CheckCircle2, AlertTriangle, X, Copy,
-  Check, Info, ShieldCheck, Waves, Radio, Map
+import { 
+  Ship, Calendar, Clock, ArrowRight, MapPin, 
+  Users, CheckCircle2, AlertTriangle, X, Copy, 
+  Check, Info, ShieldCheck, Waves, Radio, ExternalLink
 } from 'lucide-react';
-import LiveShipMap from './LiveShipMap';
 
 export default function DetailJadwalModal({ jadwal, onClose }) {
   const [copied, setCopied] = useState(false);
-  const [activeModalTab, setActiveModalTab] = useState('detail'); // 'detail' | 'tracking'
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -29,6 +27,11 @@ export default function DetailJadwalModal({ jadwal, onClose }) {
   const durasiText = `${diffHours} Jam ${diffMins > 0 ? `${diffMins} Menit` : ''}`;
 
   const kodeJadwal = `JK-${String(jadwal.id).padStart(4, '0')}`;
+
+  // Link pelacak VesselFinder (menggunakan tracking_url dari admin atau pencarian otomatis VesselFinder)
+  const trackingUrl = jadwal.Kapal?.tracking_url && jadwal.Kapal.tracking_url.trim() !== ''
+    ? jadwal.Kapal.tracking_url
+    : `https://www.vesselfinder.com/vessels?name=${encodeURIComponent(jadwal.Kapal?.nama_kapal || '')}`;
 
   const getStatusInfo = (status) => {
     switch (status) {
@@ -64,7 +67,7 @@ export default function DetailJadwalModal({ jadwal, onClose }) {
       default:
         return {
           badge: <span className="badge badge-terjadwal">⏱ Tepat Waktu</span>,
-          desc: 'Pelayaran berjalan sesuai jadwal rencana. Disarankan tiba di pelabuhan 3 jam sebelum keberangkatan.',
+          desc: 'Pelayaran berjalan sesuai jadwal rencana. Disarankan tiba di pelabuhan 1 jam sebelum keberangkatan.',
           color: '#38bdf8',
           bg: 'rgba(14, 165, 233, 0.1)'
         };
@@ -79,7 +82,8 @@ Armada: ${jadwal.Kapal?.nama_kapal || '-'} (${jadwal.Kapal?.jenis_kapal || '-'})
 Rute: ${jadwal.PelabuhanAsal?.nama_pelabuhan || '-'} -> ${jadwal.PelabuhanTujuan?.nama_pelabuhan || '-'}
 Waktu Berangkat: ${tBerangkat.toLocaleString('id-ID')} WIB
 Estimasi Tiba: ${tTiba.toLocaleString('id-ID')} WIB
-Status: ${jadwal.status}`;
+Status: ${jadwal.status}
+Lacak Kapal: ${trackingUrl}`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -87,7 +91,7 @@ Status: ${jadwal.status}`;
   };
 
   return (
-    <div
+    <div 
       style={{
         position: 'fixed',
         inset: 0,
@@ -101,7 +105,7 @@ Status: ${jadwal.status}`;
       }}
       onClick={onClose}
     >
-      <div
+      <div 
         style={{
           background: 'linear-gradient(180deg, #0e1e33 0%, #091322 100%)',
           border: '1px solid rgba(56, 189, 248, 0.3)',
@@ -156,7 +160,7 @@ Status: ${jadwal.status}`;
                 </span>
               </div>
               <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: '2px 0 0' }}>
-                Informasi pelayaran lengkap armada maritim
+                Informasi pelayaran lengkap dan pelacakan posisi kapal
               </p>
             </div>
           </div>
@@ -181,77 +185,73 @@ Status: ${jadwal.status}`;
           </button>
         </div>
 
-        {/* Modal Tabs: Detail & Live Tracking */}
-        <div style={{
-          display: 'flex',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(9, 19, 34, 0.95)',
-          padding: '0 28px',
-          gap: '8px'
-        }}>
-          <button
-            type="button"
-            onClick={() => setActiveModalTab('detail')}
-            style={{
-              padding: '12px 16px',
-              background: 'none',
-              border: 'none',
-              borderBottom: activeModalTab === 'detail' ? '2px solid #38bdf8' : '2px solid transparent',
-              color: activeModalTab === 'detail' ? '#38bdf8' : '#94a3b8',
-              fontWeight: 700,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              transition: 'all 0.2s'
-            }}
-          >
-            <Ship size={16} />
-            <span>Informasi & Armada</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveModalTab('tracking')}
-            style={{
-              padding: '12px 16px',
-              background: 'none',
-              border: 'none',
-              borderBottom: activeModalTab === 'tracking' ? '2px solid #38bdf8' : '2px solid transparent',
-              color: activeModalTab === 'tracking' ? '#38bdf8' : '#94a3b8',
-              fontWeight: 700,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              transition: 'all 0.2s'
-            }}
-          >
-            <Radio size={16} color={jadwal.status === 'Berangkat' ? '#10b981' : '#38bdf8'} />
-            <span>Lacak Posisi Kapal (Live GPS)</span>
-            {jadwal.status === 'Berangkat' && (
-              <span style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: '#10b981',
-                boxShadow: '0 0 8px #10b981'
-              }} />
-            )}
-          </button>
-        </div>
-
         {/* Modal Body */}
-        {activeModalTab === 'tracking' ? (
-          <div style={{ padding: '24px 28px' }}>
-            <LiveShipMap jadwalId={jadwal.id} />
-          </div>
-        ) : (
-          <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
 
-          {/* Rute Visual Card */}
+          {/* Banner Pelacakan Kapal VesselFinder (Buka Tab Baru) */}
+          <div style={{
+            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%)',
+            border: '1px solid rgba(56, 189, 248, 0.35)',
+            borderRadius: '18px',
+            padding: '20px 22px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px',
+            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.3)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 280px' }}>
+              <div style={{
+                width: '46px',
+                height: '46px',
+                borderRadius: '14px',
+                background: 'rgba(2, 132, 199, 0.25)',
+                border: '1px solid rgba(56, 189, 248, 0.5)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#38bdf8',
+                flexShrink: 0
+              }}>
+                <Radio size={24} />
+              </div>
+              <div>
+                <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>Pelacakan Posisi Kapal Langsung</span>
+                  <span style={{ fontSize: '0.72rem', background: '#0284c7', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                    VesselFinder
+                  </span>
+                </div>
+                <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: '4px 0 0' }}>
+                  Buka radar live satelit untuk memantau posisi, koordinat GPS, dan kecepatan kapal <strong>{jadwal.Kapal?.nama_kapal}</strong>.
+                </p>
+              </div>
+            </div>
+
+            <a
+              href={trackingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 20px',
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                boxShadow: '0 4px 16px rgba(2, 132, 199, 0.4)'
+              }}
+            >
+              <Radio size={16} />
+              <span>Lacak Posisi Kapal</span>
+              <ExternalLink size={16} />
+            </a>
+          </div>
+
+          {/* Rute Visual Card (Simetris Sempurna) */}
           <div style={{
             background: 'rgba(15, 23, 42, 0.7)',
             border: '1px solid rgba(56, 189, 248, 0.2)',
@@ -298,7 +298,7 @@ Status: ${jadwal.status}`;
                 </div>
               </div>
 
-              {/* Rute Connector */}
+              {/* Rute Connector (Tengah Simetris) */}
               <div style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -392,10 +392,10 @@ Status: ${jadwal.status}`;
             </div>
           </div>
 
-          {/* Grid Informasi Waktu & Status */}
+          {/* Grid Informasi Waktu & Estimasi */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
             gap: '16px'
           }}>
             {/* Waktu Keberangkatan */}
@@ -547,7 +547,6 @@ Status: ${jadwal.status}`;
           </div>
 
         </div>
-        )}
 
         {/* Footer Actions */}
         <div style={{
@@ -560,14 +559,34 @@ Status: ${jadwal.status}`;
           gap: '12px',
           flexWrap: 'wrap'
         }}>
-          <button
-            onClick={handleCopy}
-            className="btn btn-secondary btn-sm"
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          >
-            {copied ? <Check size={16} color="#34d399" /> : <Copy size={16} />}
-            <span>{copied ? 'Informasi Disalin!' : 'Salin Info Jadwal'}</span>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button
+              onClick={handleCopy}
+              className="btn btn-secondary btn-sm"
+              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+            >
+              {copied ? <Check size={16} color="#34d399" /> : <Copy size={16} />}
+              <span>{copied ? 'Informasi Disalin!' : 'Salin Info Jadwal'}</span>
+            </button>
+
+            <a
+              href={trackingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: '#38bdf8',
+                borderColor: 'rgba(56, 189, 248, 0.3)'
+              }}
+            >
+              <Radio size={14} />
+              <span>VesselFinder</span>
+              <ExternalLink size={13} />
+            </a>
+          </div>
 
           <button
             onClick={onClose}
@@ -582,4 +601,3 @@ Status: ${jadwal.status}`;
     </div>
   );
 }
-

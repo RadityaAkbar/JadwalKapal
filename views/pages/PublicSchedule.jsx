@@ -3,7 +3,7 @@ import axios from 'axios';
 import { 
   Ship, Search, Filter, Calendar, Clock, ArrowRight, 
   MapPin, RefreshCw, AlertCircle, Sparkles, Navigation,
-  Eye, ChevronRight
+  Eye, ChevronRight, Radio, ExternalLink
 } from 'lucide-react';
 import DetailJadwalModal from '../components/DetailJadwalModal';
 
@@ -12,6 +12,14 @@ export default function PublicSchedule() {
   const [pelabuhanList, setPelabuhanList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedDetail, setSelectedDetail] = useState(null);
+
+  // Helper URL Pelacakan VesselFinder
+  const getTrackingUrl = (kapal) => {
+    if (kapal?.tracking_url && kapal.tracking_url.trim() !== '') {
+      return kapal.tracking_url;
+    }
+    return `https://www.vesselfinder.com/vessels?name=${encodeURIComponent(kapal?.nama_kapal || '')}`;
+  };
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -341,31 +349,53 @@ export default function PublicSchedule() {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                   <div>{getStatusBadge(j.status)}</div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedDetail(j);
-                    }}
-                    className="btn btn-secondary btn-sm"
-                    style={{
-                      padding: '6px 12px',
-                      fontSize: '0.8rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      background: 'rgba(2, 132, 199, 0.15)',
-                      borderColor: 'rgba(56, 189, 248, 0.3)',
-                      color: '#38bdf8'
-                    }}
-                    title="Lihat detail lengkap jadwal dan kapal"
-                  >
-                    <Eye size={14} />
-                    <span>Detail</span>
-                    <ChevronRight size={14} />
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <a
+                      href={getTrackingUrl(j.Kapal)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="btn btn-secondary btn-sm"
+                      style={{
+                        padding: '6px 12px',
+                        fontSize: '0.8rem',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        background: 'rgba(2, 132, 199, 0.15)',
+                        borderColor: 'rgba(56, 189, 248, 0.3)',
+                        color: '#38bdf8'
+                      }}
+                      title={`Lacak posisi ${j.Kapal?.nama_kapal} di VesselFinder (Buka Tab Baru)`}
+                    >
+                      <Radio size={13} />
+                      <span>Lacak Kapal</span>
+                      <ExternalLink size={12} />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedDetail(j);
+                      }}
+                      className="btn btn-primary btn-sm"
+                      style={{
+                        padding: '6px 12px',
+                        fontSize: '0.8rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '5px'
+                      }}
+                      title="Lihat detail lengkap jadwal dan kapal"
+                    >
+                      <Eye size={13} />
+                      <span>Detail</span>
+                      <ChevronRight size={13} />
+                    </button>
+                  </div>
                 </div>
 
               </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Ship, Shield, LogOut, LayoutDashboard, Clock, Radio } from 'lucide-react';
+import { Ship, Shield, LogOut, LayoutDashboard, Clock, Radio, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
@@ -84,22 +84,30 @@ export default function Navbar() {
           Jadwal Publik
         </Link>
 
-        <Link to="/tracking" style={{
-          fontSize: '0.9rem',
-          fontWeight: 600,
-          color: '#38bdf8',
-          padding: '6px 12px',
-          borderRadius: '8px',
-          background: 'rgba(2, 132, 199, 0.15)',
-          border: '1px solid rgba(56, 189, 248, 0.3)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          transition: 'all 0.2s'
-        }}>
-          <Radio size={14} className="animate-spin" />
-          <span>Radar Kapal (Live)</span>
-        </Link>
+        <a
+          href="https://www.vesselfinder.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            fontSize: '0.9rem',
+            fontWeight: 600,
+            color: '#38bdf8',
+            padding: '6px 12px',
+            borderRadius: '8px',
+            background: 'rgba(2, 132, 199, 0.15)',
+            border: '1px solid rgba(56, 189, 248, 0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            transition: 'all 0.2s',
+            textDecoration: 'none'
+          }}
+          title="Buka Peta Radar Laut VesselFinder di Tab Baru"
+        >
+          <Radio size={14} />
+          <span>Radar VesselFinder</span>
+          <ExternalLink size={12} />
+        </a>
 
         {isAuthenticated ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

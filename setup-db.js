@@ -68,14 +68,29 @@ async function createDatabase() {
     const countKapal = await Kapal.count();
     let k1, k2, k3;
     if (countKapal === 0) {
-      k1 = await Kapal.create({ nama_kapal: 'KMP Portlink III', jenis_kapal: 'Ro-Ro Eksekutif', kapasitas: 850, mmsi: '525001001', call_sign: 'PKPL3' });
-      k2 = await Kapal.create({ nama_kapal: 'KM Kelud', jenis_kapal: 'Kapal Penumpang', kapasitas: 2000, mmsi: '525002002', call_sign: 'PKKLD' });
-      k3 = await Kapal.create({ nama_kapal: 'KMP Batumandi', jenis_kapal: 'Feri Cepat', kapasitas: 600, mmsi: '525003003', call_sign: 'PKBMD' });
+      k1 = await Kapal.create({ 
+        nama_kapal: 'KMP Portlink III', 
+        jenis_kapal: 'Ro-Ro Eksekutif', 
+        kapasitas: 850,
+        tracking_url: 'https://www.vesselfinder.com/vessels?name=PORTLINK+III'
+      });
+      k2 = await Kapal.create({ 
+        nama_kapal: 'KM Kelud', 
+        jenis_kapal: 'Kapal Penumpang', 
+        kapasitas: 2000,
+        tracking_url: 'https://www.vesselfinder.com/vessels?name=KM+KELUD'
+      });
+      k3 = await Kapal.create({ 
+        nama_kapal: 'KMP Batumandi', 
+        jenis_kapal: 'Feri Cepat', 
+        kapasitas: 600,
+        tracking_url: 'https://www.vesselfinder.com/vessels?name=BATUMANDI'
+      });
       console.log("-> Data contoh Kapal berhasil dibuat.");
     } else {
-      await Kapal.update({ mmsi: '525001001', call_sign: 'PKPL3' }, { where: { nama_kapal: 'KMP Portlink III' } });
-      await Kapal.update({ mmsi: '525002002', call_sign: 'PKKLD' }, { where: { nama_kapal: 'KM Kelud' } });
-      await Kapal.update({ mmsi: '525003003', call_sign: 'PKBMD' }, { where: { nama_kapal: 'KMP Batumandi' } });
+      await Kapal.update({ tracking_url: 'https://www.vesselfinder.com/vessels?name=PORTLINK+III' }, { where: { nama_kapal: 'KMP Portlink III' } });
+      await Kapal.update({ tracking_url: 'https://www.vesselfinder.com/vessels?name=KM+KELUD' }, { where: { nama_kapal: 'KM Kelud' } });
+      await Kapal.update({ tracking_url: 'https://www.vesselfinder.com/vessels?name=BATUMANDI' }, { where: { nama_kapal: 'KMP Batumandi' } });
 
       const kapals = await Kapal.findAll();
       k1 = kapals[0];
