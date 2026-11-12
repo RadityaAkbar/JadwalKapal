@@ -12,6 +12,7 @@ const authRoutes = require('./routes/authRoutes');
 const kapalRoutes = require('./routes/kapalRoutes');
 const pelabuhanRoutes = require('./routes/pelabuhanRoutes');
 const jadwalRoutes = require('./routes/jadwalRoutes');
+const trackingRoutes = require('./routes/trackingRoutes');
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/kapal', kapalRoutes);
 app.use('/api/pelabuhan', pelabuhanRoutes);
 app.use('/api/jadwal', jadwalRoutes);
+app.use('/api/tracking', trackingRoutes);
 
 const PORT = process.env.PORT || 5000;
 

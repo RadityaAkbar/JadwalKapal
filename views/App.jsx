@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import PublicSchedule from './pages/PublicSchedule';
+import LiveTrackingPage from './pages/LiveTrackingPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import './index.css';
@@ -17,6 +18,9 @@ export default function App() {
             <Routes>
               {/* Halaman Publik untuk Pelanggan (Tidak perlu login) */}
               <Route path="/" element={<PublicSchedule />} />
+
+              {/* Halaman Radar & Pelacakan Posisi Kapal Langsung */}
+              <Route path="/tracking" element={<LiveTrackingPage />} />
               
               {/* Halaman Login Khusus Admin */}
               <Route path="/login" element={<AdminLogin />} />

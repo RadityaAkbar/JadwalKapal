@@ -14,6 +14,14 @@ const Pelabuhan = sequelize.define('Pelabuhan', {
     kota: {
         type: DataTypes.STRING,
         allowNull: false
+    },
+    latitude: {
+        type: DataTypes.DOUBLE,
+        allowNull: true
+    },
+    longitude: {
+        type: DataTypes.DOUBLE,
+        allowNull: true
     }
 }, {
     tableName: 'pelabuhan',

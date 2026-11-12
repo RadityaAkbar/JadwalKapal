@@ -42,16 +42,21 @@ async function createDatabase() {
       console.log("-> Admin default sudah ada.");
     }
 
-    // 2. Seed Pelabuhan jika masih kosong
+    // 2. Seed Pelabuhan jika masih kosong atau update koordinat
     const countPelabuhan = await Pelabuhan.count();
     let pMerak, pBakauheni, pTanjungPriok, pKetapang;
     if (countPelabuhan === 0) {
-      pMerak = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Merak', kota: 'Cilegon, Banten' });
-      pBakauheni = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Bakauheni', kota: 'Lampung Selatan' });
-      pTanjungPriok = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Tanjung Priok', kota: 'Jakarta Utara' });
-      pKetapang = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Ketapang', kota: 'Banyuwangi, Jatim' });
+      pMerak = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Merak', kota: 'Cilegon, Banten', latitude: -5.9328, longitude: 105.9986 });
+      pBakauheni = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Bakauheni', kota: 'Lampung Selatan', latitude: -5.8705, longitude: 105.7554 });
+      pTanjungPriok = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Tanjung Priok', kota: 'Jakarta Utara', latitude: -6.1038, longitude: 106.8824 });
+      pKetapang = await Pelabuhan.create({ nama_pelabuhan: 'Pelabuhan Ketapang', kota: 'Banyuwangi, Jatim', latitude: -8.1472, longitude: 114.3986 });
       console.log("-> Data contoh Pelabuhan berhasil dibuat.");
     } else {
+      await Pelabuhan.update({ latitude: -5.9328, longitude: 105.9986 }, { where: { nama_pelabuhan: 'Pelabuhan Merak' } });
+      await Pelabuhan.update({ latitude: -5.8705, longitude: 105.7554 }, { where: { nama_pelabuhan: 'Pelabuhan Bakauheni' } });
+      await Pelabuhan.update({ latitude: -6.1038, longitude: 106.8824 }, { where: { nama_pelabuhan: 'Pelabuhan Tanjung Priok' } });
+      await Pelabuhan.update({ latitude: -8.1472, longitude: 114.3986 }, { where: { nama_pelabuhan: 'Pelabuhan Ketapang' } });
+
       const pelabuhans = await Pelabuhan.findAll();
       pMerak = pelabuhans[0];
       pBakauheni = pelabuhans[1] || pelabuhans[0];
@@ -63,11 +68,15 @@ async function createDatabase() {
     const countKapal = await Kapal.count();
     let k1, k2, k3;
     if (countKapal === 0) {
-      k1 = await Kapal.create({ nama_kapal: 'KMP Portlink III', jenis_kapal: 'Ro-Ro Eksekutif', kapasitas: 850 });
-      k2 = await Kapal.create({ nama_kapal: 'KM Kelud', jenis_kapal: 'Kapal Penumpang', kapasitas: 2000 });
-      k3 = await Kapal.create({ nama_kapal: 'KMP Batumandi', jenis_kapal: 'Feri Cepat', kapasitas: 600 });
+      k1 = await Kapal.create({ nama_kapal: 'KMP Portlink III', jenis_kapal: 'Ro-Ro Eksekutif', kapasitas: 850, mmsi: '525001001', call_sign: 'PKPL3' });
+      k2 = await Kapal.create({ nama_kapal: 'KM Kelud', jenis_kapal: 'Kapal Penumpang', kapasitas: 2000, mmsi: '525002002', call_sign: 'PKKLD' });
+      k3 = await Kapal.create({ nama_kapal: 'KMP Batumandi', jenis_kapal: 'Feri Cepat', kapasitas: 600, mmsi: '525003003', call_sign: 'PKBMD' });
       console.log("-> Data contoh Kapal berhasil dibuat.");
     } else {
+      await Kapal.update({ mmsi: '525001001', call_sign: 'PKPL3' }, { where: { nama_kapal: 'KMP Portlink III' } });
+      await Kapal.update({ mmsi: '525002002', call_sign: 'PKKLD' }, { where: { nama_kapal: 'KM Kelud' } });
+      await Kapal.update({ mmsi: '525003003', call_sign: 'PKBMD' }, { where: { nama_kapal: 'KMP Batumandi' } });
+
       const kapals = await Kapal.findAll();
       k1 = kapals[0];
       k2 = kapals[1] || kapals[0];

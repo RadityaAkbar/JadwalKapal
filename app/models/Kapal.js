@@ -18,6 +18,38 @@ const Kapal = sequelize.define('Kapal', {
     kapasitas: {
         type: DataTypes.INTEGER,
         allowNull: false
+    },
+    mmsi: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    call_sign: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    latitude: {
+        type: DataTypes.DOUBLE,
+        allowNull: true
+    },
+    longitude: {
+        type: DataTypes.DOUBLE,
+        allowNull: true
+    },
+    kecepatan: {
+        type: DataTypes.FLOAT,
+        defaultValue: 0
+    },
+    arah: {
+        type: DataTypes.FLOAT,
+        defaultValue: 0
+    },
+    status_navigasi: {
+        type: DataTypes.STRING,
+        defaultValue: 'Moored'
+    },
+    terakhir_update: {
+        type: DataTypes.DATE,
+        allowNull: true
     }
 }, {
     tableName: 'kapal',

@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import {
   Ship, Calendar, Clock, ArrowRight, MapPin,
   Users, CheckCircle2, AlertTriangle, X, Copy,
-  Check, Info, ShieldCheck, Waves
+  Check, Info, ShieldCheck, Waves, Radio, Map
 } from 'lucide-react';
+import LiveShipMap from './LiveShipMap';
 
 export default function DetailJadwalModal({ jadwal, onClose }) {
   const [copied, setCopied] = useState(false);
+  const [activeModalTab, setActiveModalTab] = useState('detail'); // 'detail' | 'tracking'
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -179,8 +181,75 @@ Status: ${jadwal.status}`;
           </button>
         </div>
 
+        {/* Modal Tabs: Detail & Live Tracking */}
+        <div style={{
+          display: 'flex',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'rgba(9, 19, 34, 0.95)',
+          padding: '0 28px',
+          gap: '8px'
+        }}>
+          <button
+            type="button"
+            onClick={() => setActiveModalTab('detail')}
+            style={{
+              padding: '12px 16px',
+              background: 'none',
+              border: 'none',
+              borderBottom: activeModalTab === 'detail' ? '2px solid #38bdf8' : '2px solid transparent',
+              color: activeModalTab === 'detail' ? '#38bdf8' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.2s'
+            }}
+          >
+            <Ship size={16} />
+            <span>Informasi & Armada</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModalTab('tracking')}
+            style={{
+              padding: '12px 16px',
+              background: 'none',
+              border: 'none',
+              borderBottom: activeModalTab === 'tracking' ? '2px solid #38bdf8' : '2px solid transparent',
+              color: activeModalTab === 'tracking' ? '#38bdf8' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.2s'
+            }}
+          >
+            <Radio size={16} color={jadwal.status === 'Berangkat' ? '#10b981' : '#38bdf8'} />
+            <span>Lacak Posisi Kapal (Live GPS)</span>
+            {jadwal.status === 'Berangkat' && (
+              <span style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: '#10b981',
+                boxShadow: '0 0 8px #10b981'
+              }} />
+            )}
+          </button>
+        </div>
+
         {/* Modal Body */}
-        <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        {activeModalTab === 'tracking' ? (
+          <div style={{ padding: '24px 28px' }}>
+            <LiveShipMap jadwalId={jadwal.id} />
+          </div>
+        ) : (
+          <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
           {/* Rute Visual Card */}
           <div style={{
@@ -478,6 +547,7 @@ Status: ${jadwal.status}`;
           </div>
 
         </div>
+        )}
 
         {/* Footer Actions */}
         <div style={{
