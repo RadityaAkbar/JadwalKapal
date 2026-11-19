@@ -59,7 +59,7 @@ exports.getAllJadwal = async (req, res) => {
 
 exports.createJadwal = async (req, res) => {
     try {
-        const { kapal_id, pelabuhan_asal_id, pelabuhan_tujuan_id, waktu_berangkat, waktu_tiba, status } = req.body;
+        const { kapal_id, pelabuhan_asal_id, pelabuhan_tujuan_id, waktu_berangkat, waktu_tiba, status, voy, call_number, rute_tujuan } = req.body;
         
         if (!kapal_id || !pelabuhan_asal_id || !pelabuhan_tujuan_id || !waktu_berangkat || !waktu_tiba) {
             return res.status(400).json({ message: 'Semua bidang jadwal wajib diisi' });
@@ -71,6 +71,9 @@ exports.createJadwal = async (req, res) => {
             pelabuhan_tujuan_id,
             waktu_berangkat,
             waktu_tiba,
+            voy: voy || null,
+            call_number: call_number || null,
+            rute_tujuan: rute_tujuan || null,
             status: status || 'Terjadwal'
         });
 
@@ -91,12 +94,15 @@ exports.createJadwal = async (req, res) => {
 exports.updateJadwal = async (req, res) => {
     try {
         const { id } = req.params;
-        const { status, waktu_berangkat, waktu_tiba } = req.body;
+        const { status, waktu_berangkat, waktu_tiba, voy, call_number, rute_tujuan } = req.body;
 
         const updateData = {};
         if (status) updateData.status = status;
         if (waktu_berangkat) updateData.waktu_berangkat = waktu_berangkat;
         if (waktu_tiba) updateData.waktu_tiba = waktu_tiba;
+        if (voy !== undefined) updateData.voy = voy;
+        if (call_number !== undefined) updateData.call_number = call_number;
+        if (rute_tujuan !== undefined) updateData.rute_tujuan = rute_tujuan;
 
         await Jadwal.update(updateData, { where: { id } });
 

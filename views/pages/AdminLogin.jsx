@@ -54,7 +54,8 @@ export default function AdminLogin() {
       justifyContent: 'center',
       padding: '24px',
       position: 'relative',
-      overflow: 'hidden'
+      overflow: 'hidden',
+      background: 'radial-gradient(circle at 50% 20%, rgba(27, 68, 156, 0.05) 0%, #f8fafc 80%)'
     }}>
       {/* Decorative ambient ocean glow */}
       <div style={{
@@ -64,7 +65,7 @@ export default function AdminLogin() {
         transform: 'translate(-50%, -50%)',
         width: '500px',
         height: '400px',
-        background: 'radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(2, 132, 199, 0.08) 0%, transparent 70%)',
         zIndex: 0,
         pointerEvents: 'none'
       }} />
@@ -72,12 +73,11 @@ export default function AdminLogin() {
       <div style={{
         width: '100%',
         maxWidth: '440px',
-        background: 'rgba(13, 27, 45, 0.85)',
-        backdropFilter: 'blur(16px)',
-        border: '1px solid rgba(56, 189, 248, 0.2)',
+        background: '#ffffff',
+        border: '1px solid #bfdbfe',
         borderRadius: '24px',
         padding: '36px 32px',
-        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(2, 132, 199, 0.15)',
+        boxShadow: '0 20px 45px rgba(27, 68, 156, 0.08)',
         position: 'relative',
         zIndex: 1
       }} className="animate-fade">
@@ -88,8 +88,9 @@ export default function AdminLogin() {
           alignItems: 'center',
           gap: '6px',
           fontSize: '0.85rem',
-          color: '#94a3b8',
+          color: '#64748b',
           marginBottom: '20px',
+          fontWeight: 600,
           transition: 'color 0.2s'
         }}>
           <ArrowLeft size={16} />
@@ -99,31 +100,34 @@ export default function AdminLogin() {
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <div style={{
-            width: '60px',
-            height: '60px',
-            borderRadius: '18px',
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.4)',
-            display: 'flex',
+            background: '#ffffff',
+            padding: '8px 20px',
+            borderRadius: '16px',
+            display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            margin: '0 auto 16px',
-            boxShadow: '0 0 20px rgba(56, 189, 248, 0.25)'
+            margin: '0 auto 18px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 4px 14px rgba(27, 68, 156, 0.08)'
           }}>
-            <ShieldCheck size={32} color="#38bdf8" />
+            <img 
+              src="/pelni-logo.png" 
+              alt="Logo PELNI" 
+              style={{ height: '36px', width: 'auto', objectFit: 'contain' }} 
+            />
           </div>
 
           <h1 style={{
             fontSize: '1.65rem',
             fontWeight: 800,
-            color: '#f8fafc',
+            color: '#0f172a',
             marginBottom: '8px',
             letterSpacing: '-0.02em'
           }}>
             Login Administrator
           </h1>
-          <p style={{ fontSize: '0.88rem', color: '#94a3b8', margin: 0 }}>
-            Masuk untuk mengelola jadwal keberangkatan dan armada kapal
+          <p style={{ fontSize: '0.88rem', color: '#64748b', margin: 0 }}>
+            Masuk untuk mengelola jadwal keberangkatan dan armada kapal PELNI
           </p>
         </div>
 
@@ -134,12 +138,13 @@ export default function AdminLogin() {
             alignItems: 'center',
             gap: '10px',
             padding: '12px 14px',
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
             borderRadius: '12px',
-            color: '#fca5a5',
+            color: '#dc2626',
             fontSize: '0.88rem',
-            marginBottom: '20px'
+            marginBottom: '20px',
+            fontWeight: 500
           }}>
             <AlertCircle size={18} style={{ flexShrink: 0 }} />
             <span>{error}</span>
@@ -188,7 +193,7 @@ export default function AdminLogin() {
                   top: '12px',
                   background: 'none',
                   border: 'none',
-                  color: '#94a3b8',
+                  color: '#64748b',
                   cursor: 'pointer'
                 }}
               >
@@ -201,7 +206,7 @@ export default function AdminLogin() {
             id="btn-submit-login"
             type="submit"
             className="btn btn-primary"
-            style={{ width: '100%', padding: '12px', fontSize: '1rem' }}
+            style={{ width: '100%', padding: '12px', fontSize: '1rem', fontWeight: 700 }}
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Memverifikasi...' : 'Masuk ke Dashboard'}
@@ -211,24 +216,24 @@ export default function AdminLogin() {
         {/* Demo Quick Fill Box */}
         <div style={{
           marginTop: '24px',
-          padding: '14px',
+          padding: '14px 16px',
           borderRadius: '14px',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px dashed rgba(255, 255, 255, 0.1)',
+          background: '#eff6ff',
+          border: '1px dashed #bfdbfe',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px'
         }}>
           <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#e2e8f0' }}>Akun Demo Bawaan</div>
-            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>User: <code>admin</code> | Pass: <code>admin123</code></div>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e3a8a' }}>Akun Demo Bawaan</div>
+            <div style={{ fontSize: '0.75rem', color: '#334155', marginTop: '2px' }}>User: <code>admin</code> | Pass: <code>admin123</code></div>
           </div>
           <button
             type="button"
             onClick={handleUseDemo}
             className="btn btn-secondary btn-sm"
-            style={{ whiteSpace: 'nowrap' }}
+            style={{ whiteSpace: 'nowrap', fontWeight: 600 }}
           >
             Isi Otomatis
           </button>

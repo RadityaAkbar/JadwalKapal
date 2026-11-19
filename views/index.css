@@ -1,42 +1,44 @@
 :root {
   --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   
-  /* Color Palette - Maritime Ocean Theme */
-  --bg-primary: #070d18;
-  --bg-secondary: #0c1726;
-  --bg-card: rgba(13, 27, 45, 0.85);
-  --bg-card-hover: rgba(18, 36, 61, 0.95);
-  --bg-glass: rgba(15, 29, 49, 0.65);
+  /* Color Palette - Clean White with PELNI Blue Theme */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --bg-glass: rgba(255, 255, 255, 0.9);
   
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-focus: #0ea5e9;
-  --border-card: rgba(56, 189, 248, 0.15);
+  --border-subtle: #e2e8f0;
+  --border-focus: #1b449c;
+  --border-card: #e2e8f0;
   
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
   
-  --primary: #0284c7;
-  --primary-glow: #38bdf8;
-  --accent-teal: #14b8a6;
-  --accent-cyan: #06b6d4;
+  /* PELNI Brand Blue Colors */
+  --primary: #1b449c;
+  --primary-hover: #16367c;
+  --primary-glow: #0284c7;
+  --accent-light-blue: #38bdf8;
+  --accent-cyan: #0ea5e9;
   
-  /* Status Colors */
-  --status-terjadwal-bg: rgba(14, 165, 233, 0.15);
-  --status-terjadwal-text: #38bdf8;
-  --status-berangkat-bg: rgba(16, 185, 129, 0.15);
-  --status-berangkat-text: #34d399;
-  --status-tiba-bg: rgba(99, 102, 241, 0.15);
-  --status-tiba-text: #818cf8;
-  --status-tertunda-bg: rgba(245, 158, 11, 0.15);
-  --status-tertunda-text: #fbbf24;
-  --status-batal-bg: rgba(239, 68, 68, 0.15);
-  --status-batal-text: #f87171;
+  /* Status Colors (Light Badges) */
+  --status-terjadwal-bg: #eff6ff;
+  --status-terjadwal-text: #1d4ed8;
+  --status-berangkat-bg: #ecfdf5;
+  --status-berangkat-text: #059669;
+  --status-tiba-bg: #eef2ff;
+  --status-tiba-text: #4338ca;
+  --status-tertunda-bg: #fffbeb;
+  --status-tertunda-text: #d97706;
+  --status-batal-bg: #fef2f2;
+  --status-batal-text: #dc2626;
 
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(14, 165, 233, 0.1);
-  --shadow-glow: 0 0 25px rgba(14, 165, 233, 0.25);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 25px rgba(27, 68, 156, 0.08);
+  --shadow-glow: 0 0 20px rgba(2, 132, 199, 0.18);
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -56,9 +58,9 @@ body {
   font-family: var(--font-family);
   background-color: var(--bg-primary);
   background-image: 
-    radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.08) 0%, transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(20, 184, 166, 0.06) 0%, transparent 40%),
-    linear-gradient(180deg, #070d18 0%, #0a1320 100%);
+    radial-gradient(circle at 15% 15%, rgba(27, 68, 156, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(2, 132, 199, 0.04) 0%, transparent 40%),
+    linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
   color: var(--text-main);
   min-height: 100vh;
   line-height: 1.6;
@@ -86,14 +88,14 @@ button, input, select, textarea {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-primary);
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #cbd5e1;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #94a3b8;
 }
 
 /* Utility Animations */
@@ -103,8 +105,8 @@ button, input, select, textarea {
 }
 
 @keyframes pulseGlow {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.4)); }
-  50% { opacity: 0.8; filter: drop-shadow(0 0 2px rgba(56, 189, 248, 0.1)); }
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(27, 68, 156, 0.3)); }
+  50% { opacity: 0.8; filter: drop-shadow(0 0 2px rgba(27, 68, 156, 0.1)); }
 }
 
 .animate-fade {
@@ -120,38 +122,38 @@ button, input, select, textarea {
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .badge-terjadwal {
   background: var(--status-terjadwal-bg);
   color: var(--status-terjadwal-text);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid #bfdbfe;
 }
 
 .badge-berangkat {
   background: var(--status-berangkat-bg);
   color: var(--status-berangkat-text);
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  border: 1px solid #a7f3d0;
 }
 
 .badge-tiba {
   background: var(--status-tiba-bg);
   color: var(--status-tiba-text);
-  border: 1px solid rgba(129, 140, 248, 0.3);
+  border: 1px solid #c7d2fe;
 }
 
 .badge-tertunda {
   background: var(--status-tertunda-bg);
   color: var(--status-tertunda-text);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  border: 1px solid #fde68a;
 }
 
 .badge-batal {
   background: var(--status-batal-bg);
   color: var(--status-batal-text);
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  border: 1px solid #fecaca;
 }
 
 /* Button Utilities */
@@ -170,34 +172,36 @@ button, input, select, textarea {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+  background: linear-gradient(135deg, #1b449c 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(27, 68, 156, 0.25);
 }
 .btn-primary:hover {
-  background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.5);
+  background: linear-gradient(135deg, #16367c 0%, #0369a1 100%);
+  box-shadow: 0 6px 18px rgba(27, 68, 156, 0.35);
   transform: translateY(-1px);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-main);
-  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
 }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
 }
 .btn-danger:hover {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fca5a5;
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .btn-sm {
@@ -217,36 +221,40 @@ button, input, select, textarea {
 
 .form-label {
   font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: #334155;
 }
 
 .form-input, .form-select {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  color: var(--text-main);
+  color: #0f172a;
   font-size: 0.95rem;
   outline: none;
   transition: var(--transition);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .form-input:focus, .form-select:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
-  background: rgba(15, 23, 42, 0.95);
+  box-shadow: 0 0 0 3px rgba(27, 68, 156, 0.15);
+  background: #ffffff;
 }
 
 .form-select option {
-  background: #0f1d30;
-  color: #fff;
+  background: #ffffff;
+  color: #0f172a;
 }
 
 /* Schedule Card Interactive State */
 .schedule-row {
   cursor: pointer;
   position: relative;
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), 
               border-color 0.2s ease, 
               box-shadow 0.2s ease, 
@@ -254,10 +262,10 @@ button, input, select, textarea {
 }
 
 .schedule-row:hover {
-  background: rgba(18, 36, 61, 0.95) !important;
-  border-color: rgba(56, 189, 248, 0.5) !important;
+  background-color: #ffffff !important;
+  border-color: #93c5fd !important;
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(14, 165, 233, 0.2);
+  box-shadow: 0 12px 24px rgba(27, 68, 156, 0.1) !important;
 }
 
 .schedule-row:active {
@@ -295,29 +303,28 @@ button, input, select, textarea {
   }
 }
 
-/* Leaflet Dark Theme Overrides */
+/* Leaflet Light/Clean Overrides if used */
 .leaflet-container {
-  background-color: #070d18 !important;
+  background-color: #f8fafc !important;
   font-family: inherit !important;
 }
 
 .leaflet-popup-content-wrapper {
-  background: rgba(13, 27, 45, 0.95) !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(56, 189, 248, 0.4) !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #bfdbfe !important;
   border-radius: 12px !important;
-  backdrop-filter: blur(8px) !important;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 10px 25px rgba(27, 68, 156, 0.15) !important;
 }
 
 .leaflet-popup-tip {
-  background: rgba(13, 27, 45, 0.95) !important;
+  background: #ffffff !important;
 }
 
 .leaflet-popup-content {
   margin: 12px 14px !important;
   line-height: 1.5 !important;
-  color: #f8fafc !important;
+  color: #0f172a !important;
 }
 
 

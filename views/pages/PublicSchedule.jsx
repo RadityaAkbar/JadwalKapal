@@ -47,19 +47,41 @@ export default function PublicSchedule() {
     fetchData();
   }, []);
 
-  // Filter schedules on client-side
+  // Filter schedules on client-side — hanya tampilkan kapal yang berangkat HARI INI
+  const today = new Date();
+  const todayDateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+  const todayLabel = today.toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
   const filteredJadwal = jadwal.filter((item) => {
+    // Filter: hanya kapal yang waktu_berangkat-nya hari ini (lokal)
+    const depDate = item.waktu_berangkat ? new Date(item.waktu_berangkat) : null;
+    const matchToday = depDate
+      ? depDate.getFullYear() === today.getFullYear() &&
+        depDate.getMonth() === today.getMonth() &&
+        depDate.getDate() === today.getDate()
+      : false;
+
     const term = searchTerm.toLowerCase();
     const matchSearch = !searchTerm || 
       item.Kapal?.nama_kapal?.toLowerCase().includes(term) ||
       item.PelabuhanAsal?.nama_pelabuhan?.toLowerCase().includes(term) ||
-      item.PelabuhanTujuan?.nama_pelabuhan?.toLowerCase().includes(term);
+      item.PelabuhanAsal?.kota?.toLowerCase().includes(term) ||
+      item.PelabuhanTujuan?.nama_pelabuhan?.toLowerCase().includes(term) ||
+      item.PelabuhanTujuan?.kota?.toLowerCase().includes(term) ||
+      item.rute_tujuan?.toLowerCase().includes(term) ||
+      item.voy?.toLowerCase().includes(term);
 
     const matchAsal = !selectedAsal || String(item.pelabuhan_asal_id) === String(selectedAsal);
     const matchTujuan = !selectedTujuan || String(item.pelabuhan_tujuan_id) === String(selectedTujuan);
     const matchStatus = !selectedStatus || item.status === selectedStatus;
 
-    return matchSearch && matchAsal && matchTujuan && matchStatus;
+    return matchToday && matchSearch && matchAsal && matchTujuan && matchStatus;
   });
 
   const getStatusBadge = (status) => {
@@ -82,49 +104,88 @@ export default function PublicSchedule() {
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
       {/* Hero Header */}
       <section style={{
-        padding: '54px 24px 44px',
+        padding: '50px 24px 40px',
         textAlign: 'center',
-        background: 'linear-gradient(180deg, rgba(14, 165, 233, 0.08) 0%, rgba(7, 13, 24, 0) 100%)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+        background: 'linear-gradient(180deg, #eff6ff 0%, #ffffff 100%)',
+        borderBottom: '1px solid #e2e8f0',
         position: 'relative'
       }}>
         <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+          {/* Logo Brand PELNI */}
           <div style={{
+            background: '#ffffff',
+            padding: '8px 22px',
+            borderRadius: '16px',
             display: 'inline-flex',
             alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '18px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 4px 14px rgba(27, 68, 156, 0.08)'
+          }}>
+            <img 
+              src="/pelni-logo.png" 
+              alt="Logo PELNI" 
+              style={{ height: '38px', width: 'auto', objectFit: 'contain' }} 
+            />
+          </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             gap: '8px',
             padding: '6px 16px',
             borderRadius: '9999px',
-            background: 'rgba(2, 132, 199, 0.15)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            color: '#38bdf8',
+            background: '#eff6ff',
+            border: '1px solid #bfdbfe',
+            color: '#1b449c',
             fontSize: '0.82rem',
             fontWeight: 700,
-            marginBottom: '18px'
+            marginBottom: '18px',
+            width: 'fit-content',
+            margin: '0 auto 18px'
           }}>
-            <Sparkles size={14} />
-            <span>Pusat Informasi Jadwal Kapal Real-Time</span>
+            <Sparkles size={14} color="#0284c7" />
+            <span>Jadwal Keberangkatan Kapal Hari Ini</span>
           </div>
 
           <h1 style={{
-            fontSize: 'clamp(2rem, 4vw, 3rem)',
+            fontSize: 'clamp(2rem, 4vw, 2.85rem)',
             fontWeight: 800,
-            color: '#f8fafc',
-            lineHeight: 1.15,
-            marginBottom: '16px',
+            color: '#0f172a',
+            lineHeight: 1.2,
+            marginBottom: '10px',
             letterSpacing: '-0.02em'
           }}>
-            Pantau Keberangkatan & Kedatangan Kapal Laut
+            Jadwal Perjalanan Kapal PELNI
           </h1>
+
+          {/* Tanggal Hari Ini */}
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            background: '#1b449c',
+            color: '#ffffff',
+            padding: '6px 18px',
+            borderRadius: '9999px',
+            fontSize: '0.9rem',
+            fontWeight: 600,
+            marginBottom: '16px'
+          }}>
+            <Calendar size={15} />
+            <span>{todayLabel}</span>
+          </div>
 
           <p style={{
             fontSize: '1.05rem',
-            color: '#94a3b8',
+            color: '#475569',
             lineHeight: 1.6,
             maxWidth: '620px',
-            margin: '0 auto 28px'
+            margin: '0 auto 24px'
           }}>
-            Informasi akurat waktu berlayar, pelabuhan asal, pelabuhan tujuan, dan status operasional kapal penumpang serta feri.
+            Menampilkan kapal yang <strong>berangkat hari ini</strong> — status operasional, pelabuhan asal &amp; tujuan secara real-time.
           </p>
         </div>
       </section>
@@ -133,12 +194,11 @@ export default function PublicSchedule() {
       <main style={{ maxWidth: '1280px', margin: '0 auto', padding: '32px 24px', width: '100%', flex: 1 }}>
         {/* Search & Filter Bar */}
         <div style={{
-          background: 'rgba(13, 27, 45, 0.85)',
-          backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(56, 189, 248, 0.2)',
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
           borderRadius: '20px',
           padding: '24px',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.4)',
+          boxShadow: '0 4px 20px rgba(15, 23, 42, 0.05)',
           marginBottom: '32px'
         }}>
           <div style={{
@@ -235,8 +295,8 @@ export default function PublicSchedule() {
 
         {/* Timetable / Cards */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: 0 }}>
-            Jadwal Penyeberangan ({filteredJadwal.length})
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+            Kapal Berangkat Hari Ini ({filteredJadwal.length})
           </h2>
           <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
             Waktu ditampilkan dalam zona WIB lokal
@@ -244,23 +304,26 @@ export default function PublicSchedule() {
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8' }}>
-            <RefreshCw size={28} className="animate-spin" style={{ margin: '0 auto 12px', display: 'block' }} />
+          <div style={{ textAlign: 'center', padding: '60px 20px', color: '#64748b' }}>
+            <RefreshCw size={28} className="animate-spin" style={{ margin: '0 auto 12px', display: 'block', color: '#1b449c' }} />
             <p>Memuat jadwal pelayaran terkini...</p>
           </div>
         ) : filteredJadwal.length === 0 ? (
           <div style={{
-            background: 'rgba(13, 27, 45, 0.5)',
-            border: '1px dashed rgba(255, 255, 255, 0.1)',
+            background: '#ffffff',
+            border: '1px dashed #cbd5e1',
             borderRadius: '20px',
             padding: '60px 20px',
             textAlign: 'center',
-            color: '#94a3b8'
+            color: '#64748b'
           }}>
-            <Ship size={42} color="#334155" style={{ margin: '0 auto 16px', display: 'block' }} />
-            <h3 style={{ fontSize: '1.2rem', color: '#e2e8f0', marginBottom: '8px' }}>Tidak Ada Jadwal Ditemukan</h3>
-            <p style={{ fontSize: '0.9rem', color: '#64748b', maxWidth: '400px', margin: '0 auto' }}>
-              Tidak ada jadwal yang cocok dengan kata kunci atau filter pencarian Anda saat ini.
+            <Ship size={42} color="#94a3b8" style={{ margin: '0 auto 16px', display: 'block' }} />
+            <h3 style={{ fontSize: '1.2rem', color: '#0f172a', marginBottom: '8px' }}>Tidak Ada Kapal Berangkat Hari Ini</h3>
+            <p style={{ fontSize: '0.9rem', color: '#64748b', maxWidth: '420px', margin: '0 auto 6px' }}>
+              Belum ada jadwal keberangkatan kapal PELNI untuk tanggal <strong>{todayLabel}</strong>.
+            </p>
+            <p style={{ fontSize: '0.85rem', color: '#94a3b8', maxWidth: '380px', margin: '0 auto' }}>
+              Coba ubah filter pencarian, atau cek <strong>Jadwal Keseluruhan</strong> untuk jadwal bulan ini.
             </p>
           </div>
         ) : (
@@ -271,15 +334,15 @@ export default function PublicSchedule() {
                 onClick={() => setSelectedDetail(j)}
                 title="Klik untuk melihat detail jadwal dan armada kapal"
                 style={{
-                  background: 'rgba(13, 27, 45, 0.8)',
-                  backdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '18px',
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '16px',
                   padding: '24px 28px',
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                   gap: '24px',
                   alignItems: 'center',
+                  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
                   transition: 'all 0.25s ease'
                 }}
                 className="schedule-row"
@@ -290,21 +353,36 @@ export default function PublicSchedule() {
                     width: '48px',
                     height: '48px',
                     borderRadius: '14px',
-                    background: 'rgba(2, 132, 199, 0.12)',
-                    border: '1px solid rgba(56, 189, 248, 0.2)',
+                    background: '#eff6ff',
+                    border: '1px solid #bfdbfe',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#38bdf8',
+                    color: '#1b449c',
                     flexShrink: 0
                   }}>
                     <Ship size={24} />
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
-                      {j.Kapal?.nama_kapal || 'Kapal Armada'}
-                    </h3>
-                    <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '2px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                        {j.Kapal?.nama_kapal || 'Kapal Armada'}
+                      </h3>
+                      {(j.voy || j.call_number) && (
+                        <span style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          color: '#1b449c',
+                          background: '#eff6ff',
+                          padding: '1px 7px',
+                          borderRadius: '6px',
+                          border: '1px solid #bfdbfe'
+                        }}>
+                          VOY {j.voy || '1'} / CALL {j.call_number || '1'}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '2px', fontWeight: 500 }}>
                       {j.Kapal?.jenis_kapal || 'Reguler'} • Kapasitas {j.Kapal?.kapasitas || 0} pax
                     </div>
                   </div>
@@ -317,19 +395,36 @@ export default function PublicSchedule() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div>
-                      <div style={{ fontWeight: 700, color: '#f8fafc' }}>
+                      <div style={{ fontWeight: 700, color: '#0f172a' }}>
                         {j.PelabuhanAsal?.nama_pelabuhan || 'Asal'}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{j.PelabuhanAsal?.kota}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{j.PelabuhanAsal?.kota}</div>
                     </div>
-                    <ArrowRight size={18} color="#0ea5e9" style={{ flexShrink: 0 }} />
+                    <ArrowRight size={18} color="#1b449c" style={{ flexShrink: 0 }} />
                     <div>
-                      <div style={{ fontWeight: 700, color: '#38bdf8' }}>
+                      <div style={{ fontWeight: 700, color: '#1b449c' }}>
                         {j.PelabuhanTujuan?.nama_pelabuhan || 'Tujuan'}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{j.PelabuhanTujuan?.kota}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{j.PelabuhanTujuan?.kota}</div>
                     </div>
                   </div>
+                  {j.rute_tujuan && (
+                    <div style={{
+                      marginTop: '6px',
+                      fontSize: '0.74rem',
+                      color: '#475569',
+                      background: '#f8fafc',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                      border: '1px solid #e2e8f0',
+                      maxWidth: '320px',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis'
+                    }} title={j.rute_tujuan}>
+                      <strong>Trayek:</strong> {j.rute_tujuan}
+                    </div>
+                  )}
                 </div>
 
                 {/* Times: Departure & Arrival */}
@@ -338,13 +433,13 @@ export default function PublicSchedule() {
                     Waktu Keberangkatan & Estimasi Tiba
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#e2e8f0' }}>
-                      <Clock size={14} color="#34d399" />
-                      <span>Berangkat: <strong>{new Date(j.waktu_berangkat).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</strong> ({new Date(j.waktu_berangkat).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })})</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#0f172a' }}>
+                      <Clock size={14} color="#059669" />
+                      <span>Berangkat: <strong>{new Date(j.waktu_berangkat).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</strong> ({new Date(j.waktu_berangkat).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })})</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#94a3b8' }}>
-                      <Clock size={14} color="#818cf8" />
-                      <span>Est. Tiba: <strong>{new Date(j.waktu_tiba).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</strong></span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#475569' }}>
+                      <Clock size={14} color="#4338ca" />
+                      <span>Est. Tiba: <strong>{new Date(j.waktu_tiba).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</strong> ({new Date(j.waktu_tiba).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })})</span>
                     </div>
                   </div>
                 </div>
@@ -364,13 +459,14 @@ export default function PublicSchedule() {
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
-                        background: 'rgba(2, 132, 199, 0.15)',
-                        borderColor: 'rgba(56, 189, 248, 0.3)',
-                        color: '#38bdf8'
+                        background: '#eff6ff',
+                        borderColor: '#bfdbfe',
+                        color: '#1b449c',
+                        fontWeight: 600
                       }}
                       title={`Lacak posisi ${j.Kapal?.nama_kapal} di VesselFinder (Buka Tab Baru)`}
                     >
-                      <Radio size={13} />
+                      <Radio size={13} color="#0284c7" />
                       <span>Lacak Kapal</span>
                       <ExternalLink size={12} />
                     </a>
@@ -416,12 +512,12 @@ export default function PublicSchedule() {
       <footer style={{
         padding: '24px',
         textAlign: 'center',
-        borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+        borderTop: '1px solid #e2e8f0',
         fontSize: '0.85rem',
         color: '#64748b',
-        background: '#050a12'
+        background: '#ffffff'
       }}>
-        © {new Date().getFullYear()} Sistem Informasi Jadwal Kapal Laut (SI-KAPAL). Seluruh hak cipta dilindungi.
+        © {new Date().getFullYear()} Sistem Informasi Jadwal Kapal Laut (SI-KAPAL) - PT Pelayaran Nasional Indonesia (PELNI).
       </footer>
     </div>
   );

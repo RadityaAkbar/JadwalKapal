@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { 
   Ship, Calendar, Clock, ArrowRight, MapPin, 
   Users, CheckCircle2, AlertTriangle, X, Copy, 
-  Check, Info, ShieldCheck, Waves, Radio, ExternalLink
+  Check, Info, ShieldCheck, Waves, Radio, ExternalLink, Ticket
 } from 'lucide-react';
 
-export default function DetailJadwalModal({ jadwal, onClose }) {
+export default function DetailJadwalModal({ jadwal, onClose, showBeliTiket = false }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -83,7 +83,7 @@ Rute: ${jadwal.PelabuhanAsal?.nama_pelabuhan || '-'} -> ${jadwal.PelabuhanTujuan
 Waktu Berangkat: ${tBerangkat.toLocaleString('id-ID')} WIB
 Estimasi Tiba: ${tTiba.toLocaleString('id-ID')} WIB
 Status: ${jadwal.status}
-Lacak Kapal: ${trackingUrl}`;
+${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: ${trackingUrl}`}`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -158,6 +158,19 @@ Lacak Kapal: ${trackingUrl}`;
                 }}>
                   {kodeJadwal}
                 </span>
+                {(jadwal.voy || jadwal.call_number) && (
+                  <span style={{
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    color: '#bae6fd',
+                    background: 'rgba(2, 132, 199, 0.25)',
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    border: '1px solid rgba(56, 189, 248, 0.4)'
+                  }}>
+                    VOY: {jadwal.voy || '-'} / CALL: {jadwal.call_number || '-'}
+                  </span>
+                )}
               </div>
               <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: '2px 0 0' }}>
                 Informasi pelayaran lengkap dan pelacakan posisi kapal
@@ -188,68 +201,134 @@ Lacak Kapal: ${trackingUrl}`;
         {/* Modal Body */}
         <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
 
-          {/* Banner Pelacakan Kapal VesselFinder (Buka Tab Baru) */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.35)',
-            borderRadius: '18px',
-            padding: '20px 22px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '16px',
-            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.3)'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 280px' }}>
-              <div style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '14px',
-                background: 'rgba(2, 132, 199, 0.25)',
-                border: '1px solid rgba(56, 189, 248, 0.5)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#38bdf8',
-                flexShrink: 0
-              }}>
-                <Radio size={24} />
-              </div>
-              <div>
-                <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>Pelacakan Posisi Kapal Langsung</span>
-                  <span style={{ fontSize: '0.72rem', background: '#0284c7', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
-                    VesselFinder
-                  </span>
+          {/* Banner Aksi: Beli Tiket Resmi PELNI vs Lacak Kapal Live */}
+          {showBeliTiket ? (
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(27, 68, 156, 0.35) 0%, rgba(15, 23, 42, 0.9) 100%)',
+              border: '1px solid rgba(147, 197, 253, 0.45)',
+              borderRadius: '18px',
+              padding: '20px 22px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '16px',
+              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.3)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 280px' }}>
+                <div style={{
+                  width: '46px',
+                  height: '46px',
+                  borderRadius: '14px',
+                  background: 'rgba(59, 130, 246, 0.25)',
+                  border: '1px solid rgba(147, 197, 253, 0.5)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#93c5fd',
+                  flexShrink: 0
+                }}>
+                  <Ticket size={24} />
                 </div>
-                <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: '4px 0 0' }}>
-                  Buka radar live satelit untuk memantau posisi, koordinat GPS, dan kecepatan kapal <strong>{jadwal.Kapal?.nama_kapal}</strong>.
-                </p>
+                <div>
+                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>Pemesanan Tiket Resmi PT PELNI</span>
+                    <span style={{ fontSize: '0.72rem', background: '#1b449c', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                      Portal Tiket Resmi
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: '4px 0 0' }}>
+                    Pesan tiket kapal resmi <strong>{jadwal.Kapal?.nama_kapal}</strong> langsung melalui web reservasi resmi PT PELNI secara online.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <a
-              href={trackingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '10px 20px',
-                fontSize: '0.9rem',
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-                boxShadow: '0 4px 16px rgba(2, 132, 199, 0.4)'
-              }}
-            >
-              <Radio size={16} />
-              <span>Lacak Posisi Kapal</span>
-              <ExternalLink size={16} />
-            </a>
-          </div>
+              <a
+                href="https://tiket.pelni.co.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '11px 22px',
+                  fontSize: '0.9rem',
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                  background: '#1b449c',
+                  borderColor: '#3b82f6',
+                  boxShadow: '0 4px 16px rgba(27, 68, 156, 0.5)'
+                }}
+              >
+                <Ticket size={16} />
+                <span>Beli Tiket Resmi PELNI</span>
+                <ExternalLink size={16} />
+              </a>
+            </div>
+          ) : (
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%)',
+              border: '1px solid rgba(56, 189, 248, 0.35)',
+              borderRadius: '18px',
+              padding: '20px 22px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '16px',
+              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.3)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 280px' }}>
+                <div style={{
+                  width: '46px',
+                  height: '46px',
+                  borderRadius: '14px',
+                  background: 'rgba(2, 132, 199, 0.25)',
+                  border: '1px solid rgba(56, 189, 248, 0.5)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#38bdf8',
+                  flexShrink: 0
+                }}>
+                  <Radio size={24} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>Pelacakan Posisi Kapal Langsung</span>
+                    <span style={{ fontSize: '0.72rem', background: '#0284c7', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                      VesselFinder
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: '4px 0 0' }}>
+                    Buka radar live satelit untuk memantau posisi, koordinat GPS, dan kecepatan kapal <strong>{jadwal.Kapal?.nama_kapal}</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href={trackingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '10px 20px',
+                  fontSize: '0.9rem',
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 4px 16px rgba(2, 132, 199, 0.4)'
+                }}
+              >
+                <Radio size={16} />
+                <span>Lacak Posisi Kapal</span>
+                <ExternalLink size={16} />
+              </a>
+            </div>
+          )}
 
           {/* Rute Visual Card (Simetris Sempurna) */}
           <div style={{
@@ -391,6 +470,52 @@ Lacak Kapal: ${trackingUrl}`;
               </div>
             </div>
           </div>
+
+          {/* Rute Singgah / Multi-stop Trayek Lengkap */}
+          {jadwal.rute_tujuan && (
+            <div style={{
+              background: 'rgba(15, 29, 49, 0.45)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
+              borderRadius: '16px',
+              padding: '16px 20px',
+              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)'
+            }}>
+              <div style={{
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                color: '#38bdf8',
+                marginBottom: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}>
+                <MapPin size={14} color="#38bdf8" />
+                <span>Trayek & Rute Singgah Pelabuhan Lengkap:</span>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                {jadwal.rute_tujuan.split(' - ').map((stop, idx, arr) => (
+                  <React.Fragment key={idx}>
+                    <span style={{
+                      padding: '4px 10px',
+                      background: idx === arr.length - 1 ? 'rgba(14, 165, 233, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                      border: idx === arr.length - 1 ? '1px solid rgba(56, 189, 248, 0.5)' : '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '8px',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      color: idx === arr.length - 1 ? '#38bdf8' : '#e2e8f0'
+                    }}>
+                      {stop}
+                    </span>
+                    {idx < arr.length - 1 && (
+                      <ArrowRight size={13} color="#64748b" />
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Grid Informasi Waktu & Estimasi */}
           <div style={{
@@ -569,23 +694,44 @@ Lacak Kapal: ${trackingUrl}`;
               <span>{copied ? 'Informasi Disalin!' : 'Salin Info Jadwal'}</span>
             </button>
 
-            <a
-              href={trackingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary btn-sm"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                color: '#38bdf8',
-                borderColor: 'rgba(56, 189, 248, 0.3)'
-              }}
-            >
-              <Radio size={14} />
-              <span>VesselFinder</span>
-              <ExternalLink size={13} />
-            </a>
+            {showBeliTiket ? (
+              <a
+                href="https://tiket.pelni.co.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-sm"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: '#1b449c',
+                  borderColor: '#3b82f6',
+                  fontWeight: 700
+                }}
+              >
+                <Ticket size={14} />
+                <span>Beli Tiket Resmi</span>
+                <ExternalLink size={13} />
+              </a>
+            ) : (
+              <a
+                href={trackingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  color: '#38bdf8',
+                  borderColor: 'rgba(56, 189, 248, 0.3)'
+                }}
+              >
+                <Radio size={14} />
+                <span>VesselFinder</span>
+                <ExternalLink size={13} />
+              </a>
+            )}
           </div>
 
           <button

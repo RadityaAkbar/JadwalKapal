@@ -40,9 +40,9 @@ export const AuthProvider = ({ children }) => {
       axios.defaults.headers.common['Authorization'] = `Bearer ${receivedToken}`;
       return { success: true };
     } catch (err) {
-      return { 
-        success: false, 
-        message: err.response?.data?.message || 'Login gagal, periksa kembali koneksi atau data login.' 
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Login gagal, periksa kembali koneksi atau data login.'
       };
     }
   };

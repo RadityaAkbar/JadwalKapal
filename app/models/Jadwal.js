@@ -29,6 +29,18 @@ const Jadwal = sequelize.define('Jadwal', {
         type: DataTypes.DATE,
         allowNull: false
     },
+    voy: {
+        type: DataTypes.STRING(20),
+        allowNull: true
+    },
+    call_number: {
+        type: DataTypes.STRING(20),
+        allowNull: true
+    },
+    rute_tujuan: {
+        type: DataTypes.TEXT,
+        allowNull: true
+    },
     status: {
         type: DataTypes.ENUM('Terjadwal', 'Berangkat', 'Tiba', 'Tertunda', 'Batal'),
         defaultValue: 'Terjadwal'
