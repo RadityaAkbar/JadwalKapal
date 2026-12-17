@@ -22,6 +22,22 @@ exports.createPelabuhan = async (req, res) => {
     }
 };
 
+exports.updatePelabuhan = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { nama_pelabuhan, kota } = req.body;
+        const updateData = {};
+        if (nama_pelabuhan) updateData.nama_pelabuhan = nama_pelabuhan;
+        if (kota) updateData.kota = kota;
+
+        await Pelabuhan.update(updateData, { where: { id } });
+        const updated = await Pelabuhan.findByPk(id);
+        res.json(updated);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 exports.deletePelabuhan = async (req, res) => {
     try {
         const { id } = req.params;

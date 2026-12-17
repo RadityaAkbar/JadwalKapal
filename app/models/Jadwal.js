@@ -41,6 +41,10 @@ const Jadwal = sequelize.define('Jadwal', {
         type: DataTypes.TEXT,
         allowNull: true
     },
+    tiba_dari: {
+        type: DataTypes.STRING(50),
+        allowNull: true
+    },
     status: {
         type: DataTypes.ENUM('Terjadwal', 'Berangkat', 'Tiba', 'Tertunda', 'Batal'),
         defaultValue: 'Terjadwal'

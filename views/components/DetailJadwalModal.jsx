@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Ship, Calendar, Clock, ArrowRight, MapPin, 
-  Users, CheckCircle2, AlertTriangle, X, Copy, 
+import {
+  Ship, Calendar, Clock, ArrowRight, MapPin,
+  Users, CheckCircle2, AlertTriangle, X, Copy,
   Check, Info, ShieldCheck, Waves, Radio, ExternalLink, Ticket
 } from 'lucide-react';
 
@@ -18,13 +18,13 @@ export default function DetailJadwalModal({ jadwal, onClose, showBeliTiket = fal
 
   if (!jadwal) return null;
 
-  // Hitung durasi pelayaran
+  // Hitung durasi operasional / perjalanan (dibulatkan ke jam, tanpa menit)
   const tBerangkat = new Date(jadwal.waktu_berangkat);
   const tTiba = new Date(jadwal.waktu_tiba);
-  const diffMs = Math.max(0, tTiba - tBerangkat);
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-  const durasiText = `${diffHours} Jam ${diffMins > 0 ? `${diffMins} Menit` : ''}`;
+  const rawDiffHours = Math.round(Math.abs(tBerangkat - tTiba) / (1000 * 60 * 60));
+  const stopCount = jadwal.rute_tujuan ? jadwal.rute_tujuan.split(' - ').filter(Boolean).length : 1;
+  const estHours = rawDiffHours > 0 ? rawDiffHours : Math.max(1, stopCount * 12);
+  const durasiText = `${estHours} Jam`;
 
   const kodeJadwal = `JK-${String(jadwal.id).padStart(4, '0')}`;
 
@@ -67,7 +67,7 @@ export default function DetailJadwalModal({ jadwal, onClose, showBeliTiket = fal
       default:
         return {
           badge: <span className="badge badge-terjadwal">⏱ Tepat Waktu</span>,
-          desc: 'Pelayaran berjalan sesuai jadwal rencana. Disarankan tiba di pelabuhan 1 jam sebelum keberangkatan.',
+          desc: 'Pelayaran berjalan sesuai jadwal rencana. Disarankan tiba di pelabuhan 3 jam sebelum keberangkatan.',
           color: '#38bdf8',
           bg: 'rgba(14, 165, 233, 0.1)'
         };
@@ -83,7 +83,7 @@ Rute: ${jadwal.PelabuhanAsal?.nama_pelabuhan || '-'} -> ${jadwal.PelabuhanTujuan
 Waktu Berangkat: ${tBerangkat.toLocaleString('id-ID')} WIB
 Estimasi Tiba: ${tTiba.toLocaleString('id-ID')} WIB
 Status: ${jadwal.status}
-${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: ${trackingUrl}`}`;
+${showBeliTiket ? 'Beli Tiket Resmi: https://www.pelni.co.id/' : `Lacak Kapal: ${trackingUrl}`}`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -91,7 +91,7 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
   };
 
   return (
-    <div 
+    <div
       style={{
         position: 'fixed',
         inset: 0,
@@ -105,17 +105,18 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
       }}
       onClick={onClose}
     >
-      <div 
+      <div
         style={{
-          background: 'linear-gradient(180deg, #0e1e33 0%, #091322 100%)',
-          border: '1px solid rgba(56, 189, 248, 0.3)',
+          background: '#ffffff',
+          border: '1px solid #1b449c',
           borderRadius: '24px',
           width: '100%',
-          maxWidth: '680px',
+          maxWidth: '720px',
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 25px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(14, 165, 233, 0.2)',
-          position: 'relative'
+          boxShadow: '0 25px 60px rgba(15, 23, 42, 0.25)',
+          position: 'relative',
+          color: '#0f172a'
         }}
         onClick={(e) => e.stopPropagation()}
         className="animate-fade"
@@ -123,11 +124,11 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
         {/* Header Modal */}
         <div style={{
           padding: '24px 28px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid #e2e8f0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(15, 29, 49, 0.6)'
+          background: 'linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div style={{
@@ -144,17 +145,17 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                   Detail Jadwal & Kapal
                 </h3>
                 <span style={{
                   fontSize: '0.75rem',
                   fontWeight: 700,
-                  color: '#38bdf8',
-                  background: 'rgba(14, 165, 233, 0.15)',
+                  color: '#1b449c',
+                  background: '#eff6ff',
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  border: '1px solid rgba(56, 189, 248, 0.3)'
+                  border: '1px solid #bfdbfe'
                 }}>
                   {kodeJadwal}
                 </span>
@@ -162,11 +163,11 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
                   <span style={{
                     fontSize: '0.75rem',
                     fontWeight: 700,
-                    color: '#bae6fd',
-                    background: 'rgba(2, 132, 199, 0.25)',
+                    color: '#1b449c',
+                    background: '#dbeafe',
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    border: '1px solid rgba(56, 189, 248, 0.4)'
+                    border: '1px solid #93c5fd'
                   }}>
                     VOY: {jadwal.voy || '-'} / CALL: {jadwal.call_number || '-'}
                   </span>
@@ -181,10 +182,10 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
           <button
             onClick={onClose}
             style={{
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
               borderRadius: '10px',
-              color: '#94a3b8',
+              color: '#475569',
               cursor: 'pointer',
               padding: '8px',
               display: 'flex',
@@ -204,8 +205,8 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
           {/* Banner Aksi: Beli Tiket Resmi PELNI vs Lacak Kapal Live */}
           {showBeliTiket ? (
             <div style={{
-              background: 'linear-gradient(135deg, rgba(27, 68, 156, 0.35) 0%, rgba(15, 23, 42, 0.9) 100%)',
-              border: '1px solid rgba(147, 197, 253, 0.45)',
+              background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+              border: '1px solid #93c5fd',
               borderRadius: '18px',
               padding: '20px 22px',
               display: 'flex',
@@ -213,38 +214,37 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '16px',
-              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.3)'
+              boxShadow: '0 4px 12px rgba(27, 68, 156, 0.08)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 280px' }}>
                 <div style={{
                   width: '46px',
                   height: '46px',
                   borderRadius: '14px',
-                  background: 'rgba(59, 130, 246, 0.25)',
-                  border: '1px solid rgba(147, 197, 253, 0.5)',
+                  background: '#1b449c',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#93c5fd',
+                  color: '#ffffff',
                   flexShrink: 0
                 }}>
                   <Ticket size={24} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>Pemesanan Tiket Resmi PT PELNI</span>
                     <span style={{ fontSize: '0.72rem', background: '#1b449c', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
                       Portal Tiket Resmi
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: '4px 0 0' }}>
+                  <p style={{ fontSize: '0.82rem', color: '#334155', margin: '4px 0 0' }}>
                     Pesan tiket kapal resmi <strong>{jadwal.Kapal?.nama_kapal}</strong> langsung melalui web reservasi resmi PT PELNI secara online.
                   </p>
                 </div>
               </div>
 
               <a
-                href="https://tiket.pelni.co.id"
+                href="https://www.pelni.co.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary"
@@ -268,8 +268,8 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
             </div>
           ) : (
             <div style={{
-              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%)',
-              border: '1px solid rgba(56, 189, 248, 0.35)',
+              background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+              border: '1px solid #93c5fd',
               borderRadius: '18px',
               padding: '20px 22px',
               display: 'flex',
@@ -277,7 +277,7 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '16px',
-              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.3)'
+              boxShadow: '0 4px 12px rgba(27, 68, 156, 0.08)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 280px' }}>
                 <div style={{
@@ -332,8 +332,8 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
 
           {/* Rute Visual Card (Simetris Sempurna) */}
           <div style={{
-            background: 'rgba(15, 23, 42, 0.7)',
-            border: '1px solid rgba(56, 189, 248, 0.2)',
+            background: '#eff6ff',
+            border: '1px solid #bfdbfe',
             borderRadius: '18px',
             padding: '20px 24px',
             position: 'relative',
@@ -344,14 +344,14 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
-              color: '#64748b',
+              color: '#1b449c',
               marginBottom: '16px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between'
             }}>
               <span>Jalur Pelayaran Antar Pelabuhan</span>
-              <span style={{ color: '#38bdf8', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ color: '#0284c7', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <Waves size={14} /> Estimasi: {durasiText}
               </span>
             </div>
@@ -366,14 +366,19 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
                 <div style={{
                   fontSize: '1.2rem',
                   fontWeight: 800,
-                  color: '#f8fafc',
+                  color: '#0f172a',
                   wordBreak: 'break-word',
                   lineHeight: 1.3
                 }}>
                   {jadwal.PelabuhanAsal?.nama_pelabuhan || 'Pelabuhan Asal'}
                 </div>
-                <div style={{ fontSize: '0.85rem', color: '#38bdf8', marginTop: '4px' }}>
-                  {jadwal.PelabuhanAsal?.kota || '-'}
+                <div style={{ fontSize: '0.85rem', color: '#1b449c', marginTop: '4px' }}>
+                  {jadwal.PelabuhanAsal?.kota || 'Surabaya, Jatim'}
+                  {jadwal.tiba_dari && (
+                    <span style={{ marginLeft: '6px', color: '#fb923c', fontWeight: 600 }}>
+                      • Tiba dari {jadwal.tiba_dari}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -458,14 +463,18 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
                 <div style={{
                   fontSize: '1.2rem',
                   fontWeight: 800,
-                  color: '#f8fafc',
+                  color: '#1b449c',
                   wordBreak: 'break-word',
                   lineHeight: 1.3
                 }}>
-                  {jadwal.PelabuhanTujuan?.nama_pelabuhan || 'Pelabuhan Tujuan'}
+                  {jadwal.rute_tujuan
+                    ? `Pelabuhan ${jadwal.rute_tujuan.split(' - ')[0].trim()}`
+                    : (jadwal.PelabuhanTujuan?.nama_pelabuhan || 'Pelabuhan Tujuan')}
                 </div>
-                <div style={{ fontSize: '0.85rem', color: '#38bdf8', marginTop: '4px' }}>
-                  {jadwal.PelabuhanTujuan?.kota || '-'}
+                <div style={{ fontSize: '0.85rem', color: '#475569', marginTop: '4px' }}>
+                  {jadwal.rute_tujuan
+                    ? 'Tujuan Pertama (Singgah Awal)'
+                    : (jadwal.PelabuhanTujuan?.kota || '-')}
                 </div>
               </div>
             </div>
@@ -474,24 +483,24 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
           {/* Rute Singgah / Multi-stop Trayek Lengkap */}
           {jadwal.rute_tujuan && (
             <div style={{
-              background: 'rgba(15, 29, 49, 0.45)',
-              border: '1px solid rgba(56, 189, 248, 0.3)',
+              background: '#ffffff',
+              border: '1px solid #bfdbfe',
               borderRadius: '16px',
               padding: '16px 20px',
-              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)'
+              boxShadow: '0 2px 10px rgba(27, 68, 156, 0.06)'
             }}>
               <div style={{
                 fontSize: '0.75rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
-                color: '#38bdf8',
+                color: '#1b449c',
                 marginBottom: '10px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px'
               }}>
-                <MapPin size={14} color="#38bdf8" />
+                <MapPin size={14} color="#1b449c" />
                 <span>Trayek & Rute Singgah Pelabuhan Lengkap:</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
@@ -499,12 +508,12 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
                   <React.Fragment key={idx}>
                     <span style={{
                       padding: '4px 10px',
-                      background: idx === arr.length - 1 ? 'rgba(14, 165, 233, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                      border: idx === arr.length - 1 ? '1px solid rgba(56, 189, 248, 0.5)' : '1px solid rgba(255, 255, 255, 0.1)',
+                      background: idx === 0 ? '#1b449c' : '#eff6ff',
+                      border: idx === 0 ? '1px solid #1b449c' : '1px solid #bfdbfe',
                       borderRadius: '8px',
                       fontSize: '0.82rem',
                       fontWeight: 700,
-                      color: idx === arr.length - 1 ? '#38bdf8' : '#e2e8f0'
+                      color: idx === 0 ? '#ffffff' : '#1b449c'
                     }}>
                       {stop}
                     </span>
@@ -523,46 +532,46 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
             gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
             gap: '16px'
           }}>
-            {/* Waktu Keberangkatan */}
+            {/* Waktu Kedatangan (Tiba di Tj. Perak) */}
             <div style={{
-              background: 'rgba(15, 29, 49, 0.5)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: '16px',
               padding: '18px 20px'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#34d399', fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#c2410c', fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px' }}>
                 <Clock size={16} />
-                <span>WAKTU KEBERANGKATAN</span>
+                <span>WAKTU TIBA DI TJ. PERAK</span>
               </div>
-              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f8fafc' }}>
-                {tBerangkat.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a' }}>
+                {tTiba.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Calendar size={14} />
                 <span>
-                  {tBerangkat.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                  {tTiba.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </span>
               </div>
             </div>
 
-            {/* Waktu Kedatangan */}
+            {/* Waktu Keberangkatan (dari Tj. Perak) */}
             <div style={{
-              background: 'rgba(15, 29, 49, 0.5)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: '16px',
               padding: '18px 20px'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#818cf8', fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#059669', fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px' }}>
                 <Clock size={16} />
-                <span>ESTIMASI KEDATANGAN</span>
+                <span>WAKTU BERANGKAT DARI TJ. PERAK</span>
               </div>
-              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f8fafc' }}>
-                {tTiba.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a' }}>
+                {tBerangkat.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Calendar size={14} />
                 <span>
-                  {tTiba.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                  {tBerangkat.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </span>
               </div>
             </div>
@@ -579,20 +588,20 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
             gap: '14px'
           }}>
             <div style={{ marginTop: '2px' }}>{statusInfo.badge}</div>
-            <div style={{ flex: 1, fontSize: '0.86rem', color: '#e2e8f0', lineHeight: 1.5 }}>
+            <div style={{ flex: 1, fontSize: '0.86rem', color: '#0f172a', lineHeight: 1.5 }}>
               {statusInfo.desc}
             </div>
           </div>
 
           {/* Spesifikasi Kapal & Fasilitas */}
           <div style={{
-            background: 'rgba(15, 29, 49, 0.5)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: '#ffffff',
+            border: '1px solid #bfdbfe',
             borderRadius: '16px',
             padding: '20px 22px'
           }}>
-            <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#f8fafc', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Ship size={18} color="#38bdf8" />
+            <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Ship size={18} color="#1b449c" />
               <span>Spesifikasi Armada Kapal</span>
             </h4>
 
@@ -604,7 +613,7 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
             }}>
               <div>
                 <span style={{ fontSize: '0.78rem', color: '#64748b', display: 'block' }}>Nama Kapal</span>
-                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a' }}>
                   {jadwal.Kapal?.nama_kapal || '-'}
                 </span>
               </div>
@@ -618,7 +627,7 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
 
               <div>
                 <span style={{ fontSize: '0.78rem', color: '#64748b', display: 'block' }}>Daya Tampung Maksimal</span>
-                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Users size={16} color="#34d399" />
                   {jadwal.Kapal?.kapasitas || 0} Penumpang
                 </span>
@@ -628,25 +637,25 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
             {/* Fasilitas Badge list */}
             <div style={{
               paddingTop: '14px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+              borderTop: '1px solid #e2e8f0',
               display: 'flex',
               flexWrap: 'wrap',
               gap: '8px'
             }}>
-              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', color: '#cbd5e1' }}>
+              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: '#eff6ff', color: '#1b449c', border: '1px solid #bfdbfe', fontWeight: 600 }}>
                 ✓ Ruang Duduk Ber-AC
               </span>
-              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', color: '#cbd5e1' }}>
+              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: '#eff6ff', color: '#1b449c', border: '1px solid #bfdbfe', fontWeight: 600 }}>
                 ✓ Kantin & Kafetaria Kapal
               </span>
-              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', color: '#cbd5e1' }}>
+              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: '#eff6ff', color: '#1b449c', border: '1px solid #bfdbfe', fontWeight: 600 }}>
                 ✓ Peralatan Keselamatan / Sekoci
               </span>
-              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', color: '#cbd5e1' }}>
+              <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: '#eff6ff', color: '#1b449c', border: '1px solid #bfdbfe', fontWeight: 600 }}>
                 ✓ Dek Pemandangan Laut
               </span>
               {jadwal.Kapal?.jenis_kapal?.toLowerCase().includes('ro-ro') && (
-                <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(14, 165, 233, 0.15)', color: '#38bdf8' }}>
+                <span style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', background: '#dbeafe', color: '#1b449c', border: '1px solid #93c5fd', fontWeight: 600 }}>
                   ✓ Dek Angkutan Kendaraan
                 </span>
               )}
@@ -659,13 +668,13 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
             alignItems: 'center',
             gap: '10px',
             fontSize: '0.8rem',
-            color: '#94a3b8',
-            background: 'rgba(255, 255, 255, 0.03)',
+            color: '#334155',
+            background: '#eff6ff',
             padding: '12px 16px',
             borderRadius: '12px',
-            border: '1px dashed rgba(255, 255, 255, 0.1)'
+            border: '1px dashed #93c5fd'
           }}>
-            <Info size={16} color="#38bdf8" style={{ flexShrink: 0 }} />
+            <Info size={16} color="#1b449c" style={{ flexShrink: 0 }} />
             <span>
               Waktu keberangkatan dan kedatangan dapat disesuaikan dengan kondisi cuaca serta arahan otoritas pelabuhan.
             </span>
@@ -676,11 +685,11 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
         {/* Footer Actions */}
         <div style={{
           padding: '20px 28px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid #e2e8f0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(15, 29, 49, 0.6)',
+          background: '#eff6ff',
           gap: '12px',
           flexWrap: 'wrap'
         }}>
@@ -696,7 +705,7 @@ ${showBeliTiket ? 'Beli Tiket Resmi: https://tiket.pelni.co.id' : `Lacak Kapal: 
 
             {showBeliTiket ? (
               <a
-                href="https://tiket.pelni.co.id"
+                href="https://www.pelni.co.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary btn-sm"

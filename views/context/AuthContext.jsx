@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../../src/api';
 
 const AuthContext = createContext(null);
 
@@ -11,9 +11,9 @@ export const AuthProvider = ({ children }) => {
   // Set default auth header untuk Axios jika token ada
   useEffect(() => {
     if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       // Verifikasi token ke backend
-      axios.get('http://localhost:5000/api/auth/me')
+      api.get('/api/auth/me')
         .then(res => {
           setAdmin(res.data.admin);
         })
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
           setLoading(false);
         });
     } else {
-      delete axios.defaults.headers.common['Authorization'];
+      delete api.defaults.headers.common['Authorization'];
       setAdmin(null);
       setLoading(false);
     }
@@ -32,12 +32,12 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/login', { username, password });
+      const res = await api.post('/api/auth/login', { username, password });
       const { token: receivedToken, admin: adminData } = res.data;
       localStorage.setItem('token', receivedToken);
       setToken(receivedToken);
       setAdmin(adminData);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${receivedToken}`;
+      api.defaults.headers.common['Authorization'] = `Bearer ${receivedToken}`;
       return { success: true };
     } catch (err) {
       return {
@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     setToken('');
     setAdmin(null);
-    delete axios.defaults.headers.common['Authorization'];
+    delete api.defaults.headers.common['Authorization'];
   };
 
   return (

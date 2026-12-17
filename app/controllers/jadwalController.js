@@ -59,7 +59,7 @@ exports.getAllJadwal = async (req, res) => {
 
 exports.createJadwal = async (req, res) => {
     try {
-        const { kapal_id, pelabuhan_asal_id, pelabuhan_tujuan_id, waktu_berangkat, waktu_tiba, status, voy, call_number, rute_tujuan } = req.body;
+        const { kapal_id, pelabuhan_asal_id, pelabuhan_tujuan_id, waktu_berangkat, waktu_tiba, status, voy, call_number, rute_tujuan, tiba_dari } = req.body;
         
         if (!kapal_id || !pelabuhan_asal_id || !pelabuhan_tujuan_id || !waktu_berangkat || !waktu_tiba) {
             return res.status(400).json({ message: 'Semua bidang jadwal wajib diisi' });
@@ -74,6 +74,7 @@ exports.createJadwal = async (req, res) => {
             voy: voy || null,
             call_number: call_number || null,
             rute_tujuan: rute_tujuan || null,
+            tiba_dari: tiba_dari || null,
             status: status || 'Terjadwal'
         });
 
@@ -94,15 +95,19 @@ exports.createJadwal = async (req, res) => {
 exports.updateJadwal = async (req, res) => {
     try {
         const { id } = req.params;
-        const { status, waktu_berangkat, waktu_tiba, voy, call_number, rute_tujuan } = req.body;
+        const { kapal_id, pelabuhan_asal_id, pelabuhan_tujuan_id, status, waktu_berangkat, waktu_tiba, voy, call_number, rute_tujuan, tiba_dari } = req.body;
 
         const updateData = {};
+        if (kapal_id !== undefined) updateData.kapal_id = kapal_id;
+        if (pelabuhan_asal_id !== undefined) updateData.pelabuhan_asal_id = pelabuhan_asal_id;
+        if (pelabuhan_tujuan_id !== undefined) updateData.pelabuhan_tujuan_id = pelabuhan_tujuan_id;
         if (status) updateData.status = status;
         if (waktu_berangkat) updateData.waktu_berangkat = waktu_berangkat;
         if (waktu_tiba) updateData.waktu_tiba = waktu_tiba;
         if (voy !== undefined) updateData.voy = voy;
         if (call_number !== undefined) updateData.call_number = call_number;
         if (rute_tujuan !== undefined) updateData.rute_tujuan = rute_tujuan;
+        if (tiba_dari !== undefined) updateData.tiba_dari = tiba_dari;
 
         await Jadwal.update(updateData, { where: { id } });
 

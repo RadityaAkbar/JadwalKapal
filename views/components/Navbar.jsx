@@ -76,24 +76,7 @@ export default function Navbar() {
           gap: '6px'
         }}>
           <Compass size={15} color={location.pathname === '/' ? '#1b449c' : '#64748b'} />
-          <span>Jadwal Perjalanan</span>
-        </Link>
-
-        <Link to="/jadwal-keseluruhan" style={{
-          fontSize: '0.9rem',
-          fontWeight: 700,
-          color: location.pathname === '/jadwal-keseluruhan' ? '#1b449c' : '#475569',
-          background: location.pathname === '/jadwal-keseluruhan' ? '#eff6ff' : 'transparent',
-          border: location.pathname === '/jadwal-keseluruhan' ? '1px solid #bfdbfe' : '1px solid transparent',
-          padding: '7px 14px',
-          borderRadius: '8px',
-          transition: 'all 0.2s',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px'
-        }}>
-          <TableProperties size={15} color={location.pathname === '/jadwal-keseluruhan' ? '#1b449c' : '#64748b'} />
-          <span>Jadwal Keseluruhan Kapal</span>
+          <span>Jadwal Kapal</span>
         </Link>
 
         <a

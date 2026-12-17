@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "start": "node server.js",
     "dev:frontend": "vite",
     "dev:backend": "nodemon server.js",
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",

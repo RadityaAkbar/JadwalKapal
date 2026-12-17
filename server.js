@@ -15,9 +15,30 @@ const jadwalRoutes = require('./routes/jadwalRoutes');
 
 const app = express();
 
-// Middleware
-app.use(cors());
+// Middleware CORS (mendukung localhost & URL frontend produksi di Vercel)
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:3000',
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+            callback(null, true);
+        } else {
+            callback(null, true);
+        }
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true
+}));
 app.use(express.json());
+
+// Endpoint cek status server (Health Check untuk Render)
+app.get('/', (req, res) => {
+    res.json({ status: 'OK', message: 'API Sistem Informasi Jadwal Kapal aktif.' });
+});
 
 // Routes
 app.use('/api/auth', authRoutes);

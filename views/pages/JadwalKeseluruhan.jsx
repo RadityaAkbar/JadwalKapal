@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import axios from 'axios';
+import api from '../../src/api';
 import {
   Ship, Calendar, Clock, Search, Filter, Printer,
   ExternalLink, RefreshCw, Info, ArrowRight, Anchor,
@@ -10,7 +10,7 @@ import DetailJadwalModal from '../components/DetailJadwalModal';
 
 export default function JadwalKeseluruhan() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedHari, setSelectedHari] = useState('');
+  const [selectedTanggal, setSelectedTanggal] = useState('');
   const [selectedKapal, setSelectedKapal] = useState('');
   const [selectedAsal, setSelectedAsal] = useState('');
   const [viewMode, setViewMode] = useState('cards'); // 'cards' (seperti jadwal perjalanan) | 'table'
@@ -24,7 +24,7 @@ export default function JadwalKeseluruhan() {
   const fetchJadwalFromDb = async () => {
     setLoadingDb(true);
     try {
-      const res = await axios.get('http://localhost:5000/api/jadwal');
+      const res = await api.get('/api/jadwal');
       if (Array.isArray(res.data) && res.data.length > 0) {
         setDbJadwal(res.data);
         setIsDbSynced(true);
@@ -63,9 +63,11 @@ export default function JadwalKeseluruhan() {
         return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
       };
 
-      const asalNama = item.PelabuhanAsal?.kota
-        ? item.PelabuhanAsal.kota.split(',')[0].trim().toUpperCase()
-        : item.PelabuhanAsal?.nama_pelabuhan?.toUpperCase() || '-';
+      const tibaDari = item.tiba_dari || (
+        item.PelabuhanAsal && !item.PelabuhanAsal.nama_pelabuhan?.toLowerCase().includes('perak')
+          ? (item.PelabuhanAsal.kota ? item.PelabuhanAsal.kota.split(',')[0].trim().toUpperCase() : item.PelabuhanAsal.nama_pelabuhan.toUpperCase())
+          : '-'
+      );
 
       return {
         id: item.id,
@@ -78,7 +80,11 @@ export default function JadwalKeseluruhan() {
         kapasitas: item.Kapal?.kapasitas || 2000,
         voy: item.voy || '1',
         call: item.call_number || '1',
-        tiba_dari: asalNama,
+        pelabuhan_asal: item.PelabuhanAsal?.nama_pelabuhan || 'Pelabuhan Tanjung Perak',
+        pelabuhan_asal_kota: item.PelabuhanAsal?.kota || 'Surabaya, Jatim',
+        tiba_dari: tibaDari,
+        tiba_hari,
+        tiba_tgl,
         tiba_jam: arrDate ? formatJam(arrDate) : '-',
         berangkat_jam: formatJam(depDate),
         tujuan: item.rute_tujuan || item.PelabuhanTujuan?.nama_pelabuhan || '-',
@@ -103,6 +109,23 @@ export default function JadwalKeseluruhan() {
 
     return combined;
   }, [dbJadwal]);
+
+  // List unik tanggal keberangkatan untuk filter dropdown
+  const tanggalOptions = useMemo(() => {
+    const map = new Map();
+    scheduleData.forEach(item => {
+      if (item.tgl && !item.is_empty_day) {
+        if (!map.has(item.tgl)) {
+          map.set(item.tgl, {
+            tgl: item.tgl,
+            hari: item.hari,
+            label: `Tgl ${item.tgl} (${item.hari})`
+          });
+        }
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => a.tgl - b.tgl);
+  }, [scheduleData]);
 
   // List unik nama kapal untuk filter dropdown
   const kapalOptions = useMemo(() => {
@@ -131,7 +154,7 @@ export default function JadwalKeseluruhan() {
     return scheduleData.filter(item => {
       if (item.is_empty_day) {
         if (selectedKapal || selectedAsal || searchTerm) return false;
-        if (selectedHari && item.hari !== selectedHari) return false;
+        if (selectedTanggal && String(item.tgl) !== String(selectedTanggal)) return false;
         return true;
       }
 
@@ -141,18 +164,13 @@ export default function JadwalKeseluruhan() {
         item.tiba_dari?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.voy?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchHari = !selectedHari || item.hari === selectedHari;
+      const matchTanggal = !selectedTanggal || String(item.tgl) === String(selectedTanggal);
       const matchKapal = !selectedKapal || item.nama_kapal === selectedKapal;
       const matchAsal = !selectedAsal || item.tiba_dari === selectedAsal;
 
-      return matchSearch && matchHari && matchKapal && matchAsal;
+      return matchSearch && matchTanggal && matchKapal && matchAsal;
     });
-  }, [scheduleData, searchTerm, selectedHari, selectedKapal, selectedAsal]);
-
-  // Handler cetak halaman
-  const handlePrint = () => {
-    window.print();
-  };
+  }, [scheduleData, searchTerm, selectedTanggal, selectedKapal, selectedAsal]);
 
   // Helper buka detail jadwal format modal
   const openDetail = (item) => {
@@ -415,23 +433,19 @@ export default function JadwalKeseluruhan() {
               </select>
             </div>
 
-            {/* Filter Hari */}
+            {/* Filter Tanggal */}
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Hari Operasional</label>
+              <label className="form-label">Tanggal Keberangkatan</label>
               <select
                 className="form-select"
                 style={{ width: '100%' }}
-                value={selectedHari}
-                onChange={(e) => setSelectedHari(e.target.value)}
+                value={selectedTanggal}
+                onChange={(e) => setSelectedTanggal(e.target.value)}
               >
-                <option value="">Semua Hari</option>
-                <option value="MINGGU">MINGGU</option>
-                <option value="SENIN">SENIN</option>
-                <option value="SELASA">SELASA</option>
-                <option value="RABU">RABU</option>
-                <option value="KAMIS">KAMIS</option>
-                <option value="JUMAT">JUMAT</option>
-                <option value="SABTU">SABTU</option>
+                <option value="">Semua Tanggal (Bulan Ini)</option>
+                {tanggalOptions.map(t => (
+                  <option key={t.tgl} value={t.tgl}>{t.label}</option>
+                ))}
               </select>
             </div>
 
@@ -456,7 +470,7 @@ export default function JadwalKeseluruhan() {
               <button
                 onClick={() => {
                   setSearchTerm('');
-                  setSelectedHari('');
+                  setSelectedTanggal('');
                   setSelectedKapal('');
                   setSelectedAsal('');
                   fetchJadwalFromDb();
@@ -545,17 +559,6 @@ export default function JadwalKeseluruhan() {
                 <span>Papan Tabel</span>
               </button>
             </div>
-
-            {/* Print Button */}
-            <button
-              onClick={handlePrint}
-              className="btn btn-secondary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', height: '36px' }}
-              title="Cetak Jadwal atau Simpan sebagai PDF"
-            >
-              <Printer size={15} color="#1b449c" />
-              <span>Cetak / PDF</span>
-            </button>
           </div>
         </div>
 
@@ -678,21 +681,46 @@ export default function JadwalKeseluruhan() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div>
                           <div style={{ fontWeight: 700, color: '#0f172a' }}>
-                            {j.tiba_dari !== '-' ? j.tiba_dari : 'Asal'}
+                            {j.pelabuhan_asal || 'Pelabuhan Tanjung Perak'}
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Pelabuhan Kedatangan</div>
-                        </div>
-                        <ArrowRight size={18} color="#1b449c" style={{ flexShrink: 0 }} />
-                        <div style={{ maxWidth: '240px' }}>
-                          <div style={{ fontWeight: 700, color: '#1b449c', whiteSpace: 'normal', lineHeight: 1.25 }}>
-                            {j.tujuan !== '-' ? j.tujuan.split(' - ')[0] : 'Tujuan'}
-                            {j.tujuan && j.tujuan.includes(' - ') && (
-                              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#0284c7', display: 'block' }}>
-                                + {j.tujuan.split(' - ').length - 1} Pelabuhan Transit
+                          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                            {j.pelabuhan_asal_kota || 'Surabaya, Jatim'}
+                            {j.tiba_dari && j.tiba_dari !== '-' && (
+                              <span style={{ marginLeft: '6px', color: '#c2410c', fontWeight: 600 }}>
+                                • Tiba dari: {j.tiba_dari}
                               </span>
                             )}
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Pelabuhan Tujuan</div>
+                        </div>
+                        <ArrowRight size={18} color="#1b449c" style={{ flexShrink: 0 }} />
+                        <div style={{ maxWidth: '340px' }}>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
+                            {j.tujuan && j.tujuan !== '-' ? (
+                              j.tujuan.split(' - ').map((stop, sIdx, sArr) => (
+                                <React.Fragment key={sIdx}>
+                                  <span style={{
+                                    fontSize: '0.76rem',
+                                    fontWeight: 700,
+                                    color: sIdx === 0 ? '#ffffff' : '#1b449c',
+                                    background: sIdx === 0 ? '#1b449c' : '#eff6ff',
+                                    border: '1px solid #bfdbfe',
+                                    padding: '2px 7px',
+                                    borderRadius: '6px'
+                                  }}>
+                                    {stop.trim()}
+                                  </span>
+                                  {sIdx < sArr.length - 1 && (
+                                    <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>→</span>
+                                  )}
+                                </React.Fragment>
+                              ))
+                            ) : (
+                              <span style={{ fontWeight: 700, color: '#1b449c' }}>Tujuan</span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>
+                            Daftar Pelabuhan Tujuan
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -700,21 +728,22 @@ export default function JadwalKeseluruhan() {
                     {/* Times Column (Sesuai PublicSchedule) */}
                     <div>
                       <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>
-                        Waktu Operasional Kapal
+                        Waktu Operasional Kapal (Tj. Perak)
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        {/* Waktu Kedatangan (Tiba) */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#c2410c' }}>
+                          <Clock size={14} color="#c2410c" />
+                          <span>
+                            Tiba: <strong>{j.tiba_jam !== '-' ? `${j.tiba_jam} WIB` : 'Pangkalan Awal'}</strong>
+                            {j.tiba_jam !== '-' && j.tiba_hari && j.tiba_tgl ? ` (${j.tiba_hari}, Tgl ${j.tiba_tgl})` : ''}
+                          </span>
+                        </div>
                         {/* Waktu Keberangkatan */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#0f172a' }}>
                           <Clock size={14} color="#059669" />
                           <span>
                             Berangkat: <strong>{j.berangkat_jam !== '-' ? `${j.berangkat_jam} WIB` : 'Dalam Docking'}</strong> ({j.hari}, Tgl {j.tgl})
-                          </span>
-                        </div>
-                        {/* Waktu Kedatangan (Tiba) */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#475569' }}>
-                          <Clock size={14} color="#c2410c" />
-                          <span>
-                            Tiba/Sandar: <strong>{j.tiba_jam !== '-' ? `${j.tiba_jam} WIB` : 'Pangkalan Awal'}</strong>
                           </span>
                         </div>
                       </div>
@@ -725,7 +754,7 @@ export default function JadwalKeseluruhan() {
                       <div>{getStatusBadge(j.status)}</div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <a
-                          href="https://tiket.pelni.co.id"
+                          href="https://www.pelni.co.id/"
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
@@ -876,7 +905,13 @@ export default function JadwalKeseluruhan() {
                       <td style={{ border: '1px solid #cbd5e1', textAlign: 'center', padding: '6px 4px', fontWeight: 600 }}>{row.voy}</td>
                       <td style={{ border: '1px solid #cbd5e1', textAlign: 'center', padding: '6px 4px', fontWeight: 600 }}>{row.call}</td>
                       <td style={{ border: '1px solid #cbd5e1', textAlign: 'center', padding: '6px 8px', fontWeight: 700 }}>{row.tiba_dari !== '-' ? row.tiba_dari : ''}</td>
-                      <td style={{ border: '1px solid #cbd5e1', textAlign: 'center', padding: '6px 6px', background: '#fed7aa', fontWeight: 800, color: '#7c2d12' }}>{row.tiba_jam !== '-' ? row.tiba_jam : ''}</td>
+                      <td style={{ border: '1px solid #cbd5e1', textAlign: 'center', padding: '6px 6px', background: '#fed7aa', fontWeight: 800, color: '#7c2d12' }}>
+                        {row.tiba_jam !== '-' ? (
+                          <div>
+                            <div>{row.tiba_jam}</div>
+                          </div>
+                        ) : ''}
+                      </td>
                       <td style={{ border: '1px solid #cbd5e1', textAlign: 'center', padding: '6px 6px', background: '#bae6fd', fontWeight: 800, color: '#0369a1' }}>{row.berangkat_jam !== '-' ? row.berangkat_jam : ''}</td>
                       <td style={{ border: '1px solid #cbd5e1', padding: '6px 12px', fontSize: '0.82rem', fontWeight: 600 }}>{row.tujuan !== '-' ? row.tujuan : ''}</td>
                     </tr>

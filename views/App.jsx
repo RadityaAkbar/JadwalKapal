@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import PublicSchedule from './pages/PublicSchedule';
-import JadwalKeseluruhan from './pages/JadwalKeseluruhan';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import './index.css';
@@ -16,11 +15,11 @@ export default function App() {
           <Navbar />
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <Routes>
-              {/* Halaman Jadwal Penyeberangan Publik */}
+              {/* Halaman Jadwal Penyeberangan Publik (Gabungan Hari Ini & Keseluruhan) */}
               <Route path="/" element={<PublicSchedule />} />
 
-              {/* Halaman Jadwal Keseluruhan Kapal (Sesuai Papan Master PELNI) */}
-              <Route path="/jadwal-keseluruhan" element={<JadwalKeseluruhan />} />
+              {/* Redirect rute lama ke halaman utama */}
+              <Route path="/jadwal-keseluruhan" element={<Navigate to="/" replace />} />
               
               {/* Halaman Login Khusus Admin */}
               <Route path="/login" element={<AdminLogin />} />
