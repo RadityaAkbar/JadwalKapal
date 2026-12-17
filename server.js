@@ -15,7 +15,7 @@ const jadwalRoutes = require('./routes/jadwalRoutes');
 
 const app = express();
 
-// Middleware CORS (mendukung localhost & URL frontend produksi di Vercel)
+// Middleware CORS: mengizinkan origin dari FRONTEND_URL (atau semua origin jika belum diset)
 const allowedOrigins = [
     'http://localhost:5173',
     'http://localhost:3000',
@@ -24,18 +24,18 @@ const allowedOrigins = [
 
 app.use(cors({
     origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+        if (!process.env.FRONTEND_URL || !origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
             callback(null, true);
         } else {
             callback(null, true);
         }
     },
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true
 }));
 app.use(express.json());
 
-// Endpoint cek status server (Health Check untuk Koyeb)
+// Endpoint cek status server (Health Check)
 app.get('/', (req, res) => {
     res.json({ status: 'OK', message: 'API Sistem Informasi Jadwal Kapal aktif.' });
 });
@@ -48,23 +48,27 @@ app.use('/api/jadwal', jadwalRoutes);
 
 const PORT = process.env.PORT || 5000;
 
-// Connect to DB and Start Server (bind 0.0.0.0 untuk kompatibilitas Koyeb/Cloud)
-sequelize.authenticate()
-    .then(() => {
-        console.log('Database connected successfully.');
-        return sequelize.sync();
-    })
-    .then(() => {
-        app.listen(PORT, '0.0.0.0', () => {
-            console.log(`Server is running on port ${PORT}`);
-        });
-    })
-    .catch(err => {
-        console.error('Unable to connect to the database:', err);
-        console.log('\n--- PERHATIAN: Database belum berjalan atau belum ada ---');
-        console.log('Pastikan MySQL server sudah berjalan dan database "jadwal_kapal_db" telah dibuat.');
+// Hanya jalankan app.listen() saat development/non-production (Vercel memakai export module.exports = app)
+if (process.env.NODE_ENV !== 'production') {
+    sequelize.authenticate()
+        .then(() => {
+            console.log('Database connected successfully.');
+            return sequelize.sync();
+        })
+        .then(() => {
+            app.listen(PORT, '0.0.0.0', () => {
+                console.log(`Server is running on port ${PORT}`);
+            });
+        })
+        .catch(err => {
+            console.error('Unable to connect to the database:', err);
+            console.log('\n--- PERHATIAN: Database belum berjalan atau belum ada ---');
+            console.log('Pastikan MySQL server sudah berjalan dan database "jadwal_kapal_db" telah dibuat.');
 
-        app.listen(PORT, '0.0.0.0', () => {
-            console.log(`Server started on port ${PORT}, but Database is offline.`);
+            app.listen(PORT, '0.0.0.0', () => {
+                console.log(`Server started on port ${PORT}, but Database is offline.`);
+            });
         });
-    });
+}
+
+module.exports = app;

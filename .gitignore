@@ -32,3 +32,6 @@ dist-ssr
 .env.test.local
 .env.production.local
 salinan_tidb_backup/
+
+# SQL Dumps
+*.sql
