@@ -40,12 +40,6 @@ export default function AdminLogin() {
     }
   };
 
-  const handleUseDemo = () => {
-    setUsername('admin');
-    setPassword('admin123');
-    setError('');
-  };
-
   return (
     <div style={{
       minHeight: 'calc(100vh - 75px)',
@@ -212,32 +206,6 @@ export default function AdminLogin() {
             {isSubmitting ? 'Memverifikasi...' : 'Masuk ke Dashboard'}
           </button>
         </form>
-
-        {/* Demo Quick Fill Box */}
-        <div style={{
-          marginTop: '24px',
-          padding: '14px 16px',
-          borderRadius: '14px',
-          background: '#eff6ff',
-          border: '1px dashed #bfdbfe',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px'
-        }}>
-          <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e3a8a' }}>Akun Demo Bawaan</div>
-            <div style={{ fontSize: '0.75rem', color: '#334155', marginTop: '2px' }}>User: <code>admin</code> | Pass: <code>admin123</code></div>
-          </div>
-          <button
-            type="button"
-            onClick={handleUseDemo}
-            className="btn btn-secondary btn-sm"
-            style={{ whiteSpace: 'nowrap', fontWeight: 600 }}
-          >
-            Isi Otomatis
-          </button>
-        </div>
 
       </div>
     </div>
